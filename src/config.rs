@@ -66,3 +66,36 @@ impl fmt::Display for ConfigError {
 }
 
 impl Error for ConfigError {}
+
+#[cfg(test)]
+mod tests {
+    use super::{ConfigError, VmConfig};
+    use std::path::Path;
+
+    #[test]
+    fn accepts_a_nonempty_guest_configuration() {
+        let config = VmConfig::new("vmlinuz", 256, 2).expect("valid config");
+
+        assert_eq!(config.kernel_path(), Path::new("vmlinuz"));
+        assert_eq!(config.memory_mib(), 256);
+        assert_eq!(config.vcpus(), 2);
+    }
+
+    #[test]
+    fn rejects_an_empty_kernel_path() {
+        assert_eq!(
+            VmConfig::new("", 256, 2),
+            Err(ConfigError::MissingKernelPath)
+        );
+    }
+
+    #[test]
+    fn rejects_zero_memory() {
+        assert_eq!(VmConfig::new("vmlinuz", 0, 2), Err(ConfigError::ZeroMemory));
+    }
+
+    #[test]
+    fn rejects_zero_vcpus() {
+        assert_eq!(VmConfig::new("vmlinuz", 256, 0), Err(ConfigError::ZeroVcpus));
+    }
+}
