@@ -28,8 +28,9 @@ Open **http://localhost:8080**. Sign in using `MVR_BOOTSTRAP_TOKEN` from `.env`.
 The API and dashboard share an origin. PostgreSQL, artifact data and a local
 replica each use a persistent volume. The default listener is loopback only.
 Use the [production guide](docs/operations/OPERATIONS.md) before remote access.
-Compose is supplied; the [delivery report](docs/implementation/FINAL_DELIVERY_REPORT.md)
-distinguishes configuration validation from an actual container deployment.
+GitHub CI builds the image and verifies a fresh Compose deployment reaches
+`/ready`. See the [delivery report](docs/implementation/FINAL_DELIVERY_REPORT.md)
+for test evidence and qualification boundaries.
 
 ## Standalone or source installation
 

@@ -1,0 +1,587 @@
+{
+  "recorded_at": "2026-11-30T16:00:28.723462+00:00",
+  "repository": "https://github.com/MosetiReagan/microvm",
+  "runs": [
+    {
+      "conclusion": "failure",
+      "createdAt": "2026-11-30T15:49:25Z",
+      "databaseId": 46454736961,
+      "event": "push",
+      "headBranch": "main",
+      "headSha": "c6e774e5407edf2186c11366d79690b07f9ec31f",
+      "jobs": [
+        {
+          "completedAt": "2026-11-30T15:50:24Z",
+          "conclusion": "success",
+          "name": "containers",
+          "startedAt": "2026-11-30T15:49:27Z",
+          "status": "completed",
+          "steps": [
+            {
+              "completedAt": "2026-11-30T15:49:28Z",
+              "conclusion": "success",
+              "name": "Set up job",
+              "startedAt": "2026-11-30T15:49:28Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:49:29Z",
+              "conclusion": "success",
+              "name": "Run actions/checkout@v4",
+              "startedAt": "2026-11-30T15:49:28Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:50:09Z",
+              "conclusion": "success",
+              "name": "Run docker build -t microvm-registry:ci .",
+              "startedAt": "2026-11-30T15:49:29Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:50:21Z",
+              "conclusion": "success",
+              "name": "Boot fresh Compose deployment",
+              "startedAt": "2026-11-30T15:50:09Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:50:22Z",
+              "conclusion": "success",
+              "name": "Run docker compose down -v",
+              "startedAt": "2026-11-30T15:50:21Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:50:22Z",
+              "conclusion": "success",
+              "name": "Post Run actions/checkout@v4",
+              "startedAt": "2026-11-30T15:50:22Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:50:22Z",
+              "conclusion": "success",
+              "name": "Complete job",
+              "startedAt": "2026-11-30T15:50:22Z",
+              "status": "completed"
+            }
+          ],
+          "url": "https://github.com/MosetiReagan/microvm/actions/runs/46454736961/job/141974495402"
+        },
+        {
+          "completedAt": "2026-11-30T15:52:12Z",
+          "conclusion": "failure",
+          "name": "verify",
+          "startedAt": "2026-11-30T15:49:28Z",
+          "status": "completed",
+          "steps": [
+            {
+              "completedAt": "2026-11-30T15:49:30Z",
+              "conclusion": "success",
+              "name": "Set up job",
+              "startedAt": "2026-11-30T15:49:29Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:49:43Z",
+              "conclusion": "success",
+              "name": "Initialize containers",
+              "startedAt": "2026-11-30T15:49:30Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:49:44Z",
+              "conclusion": "success",
+              "name": "Run actions/checkout@v4",
+              "startedAt": "2026-11-30T15:49:43Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:49:45Z",
+              "conclusion": "success",
+              "name": "Run actions/setup-go@v5",
+              "startedAt": "2026-11-30T15:49:44Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:49:46Z",
+              "conclusion": "success",
+              "name": "Run actions/setup-node@v4",
+              "startedAt": "2026-11-30T15:49:45Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:49:46Z",
+              "conclusion": "success",
+              "name": "Run actions/setup-python@v5",
+              "startedAt": "2026-11-30T15:49:46Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:51:56Z",
+              "conclusion": "success",
+              "name": "Run make verify web",
+              "startedAt": "2026-11-30T15:49:46Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:51:57Z",
+              "conclusion": "success",
+              "name": "Run npm audit --prefix web --audit-level=moderate",
+              "startedAt": "2026-11-30T15:51:56Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:52:08Z",
+              "conclusion": "success",
+              "name": "Run GOTOOLCHAIN=go1.27.4 go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...",
+              "startedAt": "2026-11-30T15:51:57Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:52:09Z",
+              "conclusion": "failure",
+              "name": "Run npm exec --prefix web -- playwright install --with-deps chromium",
+              "startedAt": "2026-11-30T15:52:08Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:52:09Z",
+              "conclusion": "skipped",
+              "name": "Run MVR_BROWSER_TESTS=1 make e2e",
+              "startedAt": "2026-11-30T15:52:09Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:52:09Z",
+              "conclusion": "skipped",
+              "name": "Run pip install 'moto[server]==5.1.18'",
+              "startedAt": "2026-11-30T15:52:09Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:52:09Z",
+              "conclusion": "skipped",
+              "name": "Run scripts/test-s3.sh",
+              "startedAt": "2026-11-30T15:52:09Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:52:09Z",
+              "conclusion": "skipped",
+              "name": "Run python3 scripts/check-migrations.py",
+              "startedAt": "2026-11-30T15:52:09Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:52:09Z",
+              "conclusion": "skipped",
+              "name": "Run python3 scripts/generate-openapi.py && git diff --exit-code docs/api/openapi.json internal/api/openapi.json",
+              "startedAt": "2026-11-30T15:52:09Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:52:09Z",
+              "conclusion": "skipped",
+              "name": "Run python3 -m pip install ./sdk/python && python3 -c 'from microvm_registry import Registry'",
+              "startedAt": "2026-11-30T15:52:09Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:52:09Z",
+              "conclusion": "skipped",
+              "name": "Post Run actions/setup-python@v5",
+              "startedAt": "2026-11-30T15:52:09Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:52:09Z",
+              "conclusion": "skipped",
+              "name": "Post Run actions/setup-node@v4",
+              "startedAt": "2026-11-30T15:52:09Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:52:09Z",
+              "conclusion": "skipped",
+              "name": "Post Run actions/setup-go@v5",
+              "startedAt": "2026-11-30T15:52:09Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:52:09Z",
+              "conclusion": "success",
+              "name": "Post Run actions/checkout@v4",
+              "startedAt": "2026-11-30T15:52:09Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:52:10Z",
+              "conclusion": "success",
+              "name": "Stop containers",
+              "startedAt": "2026-11-30T15:52:09Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:52:10Z",
+              "conclusion": "success",
+              "name": "Complete job",
+              "startedAt": "2026-11-30T15:52:10Z",
+              "status": "completed"
+            }
+          ],
+          "url": "https://github.com/MosetiReagan/microvm/actions/runs/46454736961/job/141974496209"
+        }
+      ],
+      "name": "registry-ci",
+      "status": "completed",
+      "updatedAt": "2026-11-30T15:52:13Z",
+      "url": "https://github.com/MosetiReagan/microvm/actions/runs/46454736961"
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-11-30T15:56:03Z",
+      "databaseId": 46455993650,
+      "event": "push",
+      "headBranch": "main",
+      "headSha": "5f8583bdd07978b8d2050f59ae216c53f68edff9",
+      "jobs": [
+        {
+          "completedAt": "2026-11-30T15:57:09Z",
+          "conclusion": "success",
+          "name": "containers",
+          "startedAt": "2026-11-30T15:56:06Z",
+          "status": "completed",
+          "steps": [
+            {
+              "completedAt": "2026-11-30T15:56:07Z",
+              "conclusion": "success",
+              "name": "Set up job",
+              "startedAt": "2026-11-30T15:56:06Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:56:08Z",
+              "conclusion": "success",
+              "name": "Run actions/checkout@v4",
+              "startedAt": "2026-11-30T15:56:07Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:56:53Z",
+              "conclusion": "success",
+              "name": "Run docker build -t microvm-registry:ci .",
+              "startedAt": "2026-11-30T15:56:08Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:57:06Z",
+              "conclusion": "success",
+              "name": "Boot fresh Compose deployment",
+              "startedAt": "2026-11-30T15:56:53Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:57:06Z",
+              "conclusion": "success",
+              "name": "Run docker compose down -v",
+              "startedAt": "2026-11-30T15:57:06Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:57:06Z",
+              "conclusion": "success",
+              "name": "Post Run actions/checkout@v4",
+              "startedAt": "2026-11-30T15:57:06Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:57:06Z",
+              "conclusion": "success",
+              "name": "Complete job",
+              "startedAt": "2026-11-30T15:57:06Z",
+              "status": "completed"
+            }
+          ],
+          "url": "https://github.com/MosetiReagan/microvm/actions/runs/46455993650/job/141979010646"
+        },
+        {
+          "completedAt": "2026-11-30T15:59:27Z",
+          "conclusion": "success",
+          "name": "verify",
+          "startedAt": "2026-11-30T15:56:06Z",
+          "status": "completed",
+          "steps": [
+            {
+              "completedAt": "2026-11-30T15:56:10Z",
+              "conclusion": "success",
+              "name": "Set up job",
+              "startedAt": "2026-11-30T15:56:06Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:56:22Z",
+              "conclusion": "success",
+              "name": "Initialize containers",
+              "startedAt": "2026-11-30T15:56:10Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:56:26Z",
+              "conclusion": "success",
+              "name": "Run actions/checkout@v4",
+              "startedAt": "2026-11-30T15:56:22Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:56:28Z",
+              "conclusion": "success",
+              "name": "Run actions/setup-go@v5",
+              "startedAt": "2026-11-30T15:56:26Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:56:33Z",
+              "conclusion": "success",
+              "name": "Run actions/setup-node@v4",
+              "startedAt": "2026-11-30T15:56:28Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:56:33Z",
+              "conclusion": "success",
+              "name": "Run actions/setup-python@v5",
+              "startedAt": "2026-11-30T15:56:33Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:58:03Z",
+              "conclusion": "success",
+              "name": "Run make verify web",
+              "startedAt": "2026-11-30T15:56:33Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:58:03Z",
+              "conclusion": "success",
+              "name": "Run npm audit --prefix web --audit-level=moderate",
+              "startedAt": "2026-11-30T15:58:03Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:58:10Z",
+              "conclusion": "success",
+              "name": "Run GOTOOLCHAIN=go1.27.4 go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...",
+              "startedAt": "2026-11-30T15:58:03Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:58:47Z",
+              "conclusion": "success",
+              "name": "Run npm exec --prefix web -- playwright install --with-deps chromium",
+              "startedAt": "2026-11-30T15:58:10Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:58:56Z",
+              "conclusion": "success",
+              "name": "Run MVR_BROWSER_TESTS=1 make e2e",
+              "startedAt": "2026-11-30T15:58:47Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:59:13Z",
+              "conclusion": "success",
+              "name": "Run pip install 'moto[server]==5.1.18'",
+              "startedAt": "2026-11-30T15:58:56Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:59:18Z",
+              "conclusion": "success",
+              "name": "Run scripts/test-s3.sh",
+              "startedAt": "2026-11-30T15:59:13Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:59:18Z",
+              "conclusion": "success",
+              "name": "Run python3 scripts/check-migrations.py",
+              "startedAt": "2026-11-30T15:59:18Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:59:18Z",
+              "conclusion": "success",
+              "name": "Run python3 scripts/generate-openapi.py && git diff --exit-code docs/api/openapi.json internal/api/openapi.json",
+              "startedAt": "2026-11-30T15:59:18Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:59:21Z",
+              "conclusion": "success",
+              "name": "Run python3 -m pip install ./sdk/python && python3 -c 'from microvm_registry import Registry'",
+              "startedAt": "2026-11-30T15:59:18Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:59:21Z",
+              "conclusion": "success",
+              "name": "Post Run actions/setup-python@v5",
+              "startedAt": "2026-11-30T15:59:21Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:59:22Z",
+              "conclusion": "success",
+              "name": "Post Run actions/setup-node@v4",
+              "startedAt": "2026-11-30T15:59:21Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:59:25Z",
+              "conclusion": "success",
+              "name": "Post Run actions/setup-go@v5",
+              "startedAt": "2026-11-30T15:59:22Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:59:25Z",
+              "conclusion": "success",
+              "name": "Post Run actions/checkout@v4",
+              "startedAt": "2026-11-30T15:59:25Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:59:26Z",
+              "conclusion": "success",
+              "name": "Stop containers",
+              "startedAt": "2026-11-30T15:59:25Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:59:26Z",
+              "conclusion": "success",
+              "name": "Complete job",
+              "startedAt": "2026-11-30T15:59:26Z",
+              "status": "completed"
+            }
+          ],
+          "url": "https://github.com/MosetiReagan/microvm/actions/runs/46455993650/job/141979011422"
+        }
+      ],
+      "name": "registry-ci",
+      "status": "completed",
+      "updatedAt": "2026-11-30T15:59:28Z",
+      "url": "https://github.com/MosetiReagan/microvm/actions/runs/46455993650"
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-11-30T15:56:32Z",
+      "databaseId": 46456087285,
+      "event": "workflow_dispatch",
+      "headBranch": "main",
+      "headSha": "5f8583bdd07978b8d2050f59ae216c53f68edff9",
+      "jobs": [
+        {
+          "completedAt": "2026-11-30T15:57:57Z",
+          "conclusion": "success",
+          "name": "archives",
+          "startedAt": "2026-11-30T15:56:36Z",
+          "status": "completed",
+          "steps": [
+            {
+              "completedAt": "2026-11-30T15:56:37Z",
+              "conclusion": "success",
+              "name": "Set up job",
+              "startedAt": "2026-11-30T15:56:36Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:56:38Z",
+              "conclusion": "success",
+              "name": "Run actions/checkout@v4",
+              "startedAt": "2026-11-30T15:56:37Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:56:39Z",
+              "conclusion": "success",
+              "name": "Run actions/setup-go@v5",
+              "startedAt": "2026-11-30T15:56:38Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:56:39Z",
+              "conclusion": "success",
+              "name": "Run actions/setup-node@v4",
+              "startedAt": "2026-11-30T15:56:39Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:57:50Z",
+              "conclusion": "success",
+              "name": "Run make release",
+              "startedAt": "2026-11-30T15:56:39Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:57:52Z",
+              "conclusion": "success",
+              "name": "Run actions/upload-artifact@v4",
+              "startedAt": "2026-11-30T15:57:50Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:57:52Z",
+              "conclusion": "success",
+              "name": "Post Run actions/setup-node@v4",
+              "startedAt": "2026-11-30T15:57:52Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:57:55Z",
+              "conclusion": "success",
+              "name": "Post Run actions/setup-go@v5",
+              "startedAt": "2026-11-30T15:57:52Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:57:56Z",
+              "conclusion": "success",
+              "name": "Post Run actions/checkout@v4",
+              "startedAt": "2026-11-30T15:57:55Z",
+              "status": "completed"
+            },
+            {
+              "completedAt": "2026-11-30T15:57:56Z",
+              "conclusion": "success",
+              "name": "Complete job",
+              "startedAt": "2026-11-30T15:57:56Z",
+              "status": "completed"
+            }
+          ],
+          "url": "https://github.com/MosetiReagan/microvm/actions/runs/46456087285/job/141979355220"
+        }
+      ],
+      "name": "release-archives",
+      "status": "completed",
+      "updatedAt": "2026-11-30T15:57:58Z",
+      "url": "https://github.com/MosetiReagan/microvm/actions/runs/46456087285"
+    }
+  ],
+  "downloaded_release_artifact": {
+    "run_id": 46456087285,
+    "name": "linux-release-archives",
+    "sha256sum_check": "PASS: all three files",
+    "checksums": {
+      "microvm-registry-0.1.0-preview.1-linux-amd64.tar.gz": "58c4c98be0cdb78c8bb3dd6f25a1f47e640b7b2381b76db0774625e20f27362c",
+      "microvm-registry-0.1.0-preview.1-linux-arm64.tar.gz": "d72151cbe1b5498e1494962ecd631fe6645a9198f336917508139df231132e53",
+      "microvm_artifact_registry-0.1.0-py3-none-any.whl": "716399c8a4b071ed300ce24a7e1be1e68ec15c045df61d03b0bc3c0ef0327b1d"
+    },
+    "amd64_signed_lifecycle": "PASS: github-archive-smoke.txt",
+    "arm64_execution": "NOT_TESTED: cross-compiled only",
+    "release_signing": "NOT_CONFIGURED: checksums only"
+  }
+}

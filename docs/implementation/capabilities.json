@@ -94,8 +94,8 @@
       "evidence": "requires two independently qualified compatible physical hosts"
     },
     "docker_compose_launch": {
-      "status": "BLOCKED_INFRASTRUCTURE",
-      "evidence": "Docker Engine is absent locally; CI container launch gate is configured"
+      "status": "TESTED",
+      "evidence": "GitHub Actions run 46454736961, containers job: image build and fresh Compose deployment through /ready; full signed lifecycle tested separately in standalone processes"
     },
     "systemd_service": {
       "status": "IMPLEMENTED",

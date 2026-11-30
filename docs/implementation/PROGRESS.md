@@ -46,3 +46,24 @@ instructions, known limits, capability JSON and FINAL_DELIVERY_REPORT.md now
 match the delivered registry. CI is configured but not remotely run. No remote
 exists, so commits/releases remain local. Next external work is qualification on
 a real Docker/KVM/provider environment, not another scaffold implementation pass.
+
+## Milestone 7: GitHub publication and remote qualification
+
+Published all 16 implementation commits to `MosetiReagan/microvm`. The first
+GitHub CI run passed image build, fresh Compose startup through `/ready`, local
+software verification and dependency scans, but Playwright installation failed
+when `ubuntu-latest` selected unsupported Ubuntu 26.04. Commit `5f8583b` pins
+the browser verification job to supported Ubuntu 24.04.
+
+Corrected CI run 46455993650 passed both jobs, including Chromium browser E2E,
+S3 protocol tests, SDK installation and container startup. Archive workflow run
+46456087285 built and uploaded Linux amd64/arm64 archives and the Python wheel.
+Downloaded all three files, verified their checksums, and passed the full signed
+artifact lifecycle using the extracted GitHub-built amd64 executables against
+a fresh local PostgreSQL database. Arm64 execution, real Firecracker restoration,
+cross-host restore, real object-store provider qualification and production
+release signing retain their existing boundaries. No tagged release was pushed.
+
+Evidence: `evidence/github-qualification.json` and
+`evidence/github-archive-smoke.txt`. The delivery report, README, capability JSON
+and known limits now record the verified GitHub/Compose results.

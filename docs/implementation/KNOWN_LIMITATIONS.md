@@ -11,8 +11,9 @@
 - The authoritative primary is filesystem CAS. S3-compatible storage is a
   verified replication backend, not a transparent primary/read-failover backend.
   S3 protocol tests use Moto; a real provider/MinIO deployment needs its own test.
-- Compose configuration and the application image are supplied. The delivery
-  report identifies whether container launch was actually verified locally.
+- GitHub CI builds the application image and boots a fresh Compose deployment
+  through `/ready`. The full signed artifact lifecycle was tested in standalone
+  processes; it has not been repeated inside the container deployment.
 - Archive resource compression is `none`; optional whole-bundle gzip is supported.
   No built-in bundle encryption/key escrow, OCI registry wire protocol, or guest
   OS builder is supplied. Use encrypted storage/backups or an external transport

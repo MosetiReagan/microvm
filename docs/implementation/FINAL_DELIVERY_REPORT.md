@@ -9,11 +9,13 @@ registry and an unverified signatures migration; the checked-in README still
 described a Rust VMM bootstrap. That migration failure is resolved. The working
 product is now a self-hosted **MicroVM Artifact Registry**, with source, operating
 instructions, tests, CI, release tooling and local Linux release archives.
-The original Rust scaffold remains in Git history. Work was committed in focused
+The repository and GitHub-built archives are now available on GitHub. The
+original Rust scaffold remains in Git history. Work was committed in focused
 architecture, core registry, distribution, CLI/SDK, dashboard, hardening,
 deployment and delivery milestones.
 
-**Assessment:** ready for evaluation as a locally qualified software preview.
+**Assessment:** ready for evaluation as a software preview qualified locally
+and in GitHub CI.
 This report does **not** certify production deployment, guest execution safety,
 real Firecracker restoration, or cross-host CPU compatibility. Applicable
 hardware-dependent tests are isolated and explicitly blocked rather than passed.
@@ -65,10 +67,12 @@ S3 is a replication backend rather than automatic primary failover.
 | OpenAPI validation | PASS: independent OpenAPI 3.1 validator; 49 paths / 70 route operations | `evidence/openapi.txt` |
 | Go vulnerability scan | No vulnerabilities found with patched dependencies and Go 1.27.4 | `evidence/govulncheck.txt` |
 | npm dependency audit | 0 vulnerabilities, including development dependencies | `evidence/npm-audit.txt` |
-| Compose configuration | PASS using standalone Compose v2.39.4; container launch not executed without Docker Engine | `evidence/compose-config.txt` |
+| Compose configuration and startup | PASS: local configuration validation, plus GitHub CI image build and fresh Compose deployment through `/ready` | `evidence/compose-config.txt`; [containers job](https://github.com/MosetiReagan/microvm/actions/runs/46454736961/job/141974495402) |
 | Hardware test compilation | PASS | `evidence/hardware-compile.txt` |
 | Actual hardware gate | BLOCKED_INFRASTRUCTURE: nonzero test result, no execution pass | `evidence/hardware-gate.txt` |
 | Linux amd64 and arm64 archives | Built; amd64 executed, arm64 cross-compiled only; SHA256SUMS generated | `dist/` in repository root |
+| GitHub CI after runner fix | PASS: complete verification job, browser E2E, S3 protocol tests, SDK installation and Compose startup | [run 46455993650](https://github.com/MosetiReagan/microvm/actions/runs/46455993650); `evidence/github-qualification.json` |
+| GitHub release archive workflow | PASS: amd64/arm64 archives and Python wheel uploaded; downloaded checksums verified; extracted amd64 signed lifecycle passed against fresh PostgreSQL | [run 46456087285](https://github.com/MosetiReagan/microvm/actions/runs/46456087285); `evidence/github-archive-smoke.txt` |
 
 The software E2E used a generated **10,223,616-byte** artifact. It exercised
 packaging/compression, signing, intentionally interrupted upload/resume,
@@ -130,7 +134,7 @@ not promises of production throughput or artifact-size-independent total RSS.
   for prerequisites and private bootstrap-token handling.
 - **Compose:** set independent secrets in `.env`, then
   `docker compose up --build -d`. The dashboard is at port 8080. Only configuration
-  validation ran here; the CI workflow includes a real container startup gate.
+  validation ran locally; the real container startup gate passed in GitHub CI.
 - **Standalone:** unpack an archive, configure `MVR_DATABASE_URL`, storage, web
   directory and listener; run `server --migrate`, `--init-storage`, `--bootstrap`,
   then the server. Its normal operation requires no KVM or cloud credentials.
@@ -140,9 +144,23 @@ not promises of production throughput or artifact-size-independent total RSS.
 - **Integrations:** use `pkg/client`, `pkg/manifest`, Python SDK, OpenAPI or CLI.
   Distribution does not grant VM scheduling/execution privileges.
 
-CI workflows are configured for tests, scans, browser E2E, container boot and
-release builds. They have not been executed by GitHub in this environment: the
-repository has no remote configured, and no public release was pushed.
+The repository is published at https://github.com/MosetiReagan/microvm. The first
+[GitHub CI run](https://github.com/MosetiReagan/microvm/actions/runs/46454736961)
+passed Go race tests, Python tests, builds, migration checks, dependency scans,
+and the image/Compose startup gate. Browser installation failed because
+`ubuntu-latest` selected Ubuntu 26.04, unsupported by pinned Playwright 1.57.0;
+the remaining verification steps were skipped. Commit `5f8583b` pins that job
+to supported Ubuntu 24.04. The corrected
+[CI run](https://github.com/MosetiReagan/microvm/actions/runs/46455993650) passed
+both jobs, including browser E2E, S3 protocol tests and SDK installation. The
+[archive workflow](https://github.com/MosetiReagan/microvm/actions/runs/46456087285)
+also passed on that commit. All three downloaded files matched `SHA256SUMS`,
+and the extracted amd64 executables passed the signed artifact lifecycle against
+a fresh local PostgreSQL database, with three host-agent processes. The arm64
+archive remains cross-compiled only. Job/step results, source commits and archive
+checksums are recorded in `evidence/github-qualification.json`; the downloaded
+amd64 execution result is in `evidence/github-archive-smoke.txt`. The archives are
+available as GitHub Actions artifacts; no tagged public release was pushed.
 
 ## Blocked integrations and exact next verification
 
@@ -154,9 +172,9 @@ repository has no remote configured, and no public release was pushed.
    full snapshot and requires a fresh random vsock echo before and after restore.
    See `tests/hardware/README.md`. Cross-host restore requires a second qualified
    host and separately recorded CPU/VMM/format metadata.
-2. **Containers:** on a Docker host run `docker compose up --build -d`, require
-   `/ready` success, then execute the documented signed artifact workflow.
-   The checked-in container CI job performs the startup gate on future pushes.
+2. **Container lifecycle:** image build and fresh Compose `/ready` startup have
+   passed in GitHub CI. Repeat the documented signed artifact workflow inside
+   that deployment to extend the standalone lifecycle qualification to containers.
 3. **Real object-store provider:** supply a private S3-compatible config through
    `MVR_TEST_S3_CONFIG`; run `scripts/test-s3.sh` against an isolated test bucket,
    followed by a configured replica workflow. Local Moto success is not provider
