@@ -1,0 +1,7 @@
+# Artifact format specification, version 1
+
+Schema: [`manifest-v1.schema.json`](manifest-v1.schema.json). Container: uncompressed POSIX ustar, `.mvar`. Members are `manifest.json`, optionally `signature.dsse.json`, and only the safe relative paths named by manifest resources. Member names must be unique, non-absolute slash paths with no empty, `.` or `..` components; only regular files are accepted. No links, devices, PAX extensions, sparse files, or undeclared members. Implementations enforce configured entry, individual resource, total expanded-byte, header, and archive-stream limits before writing.
+
+Every resource records SHA-256 over raw bytes, exact byte length, role, and relative path. Schema v1 compression is `none`; archive-level compression is not part of v1. Artifact identity is `(namespace,name,version)`; published versions and their manifest/resources are immutable. A changed bundle requires a new version. The canonical signed payload is RFC 8785 JCS bytes of the manifest JSON value. A detached DSSE envelope uses payload type `application/vnd.microvm.artifact.manifest.v1+json`. A signature attests to manifest bytes/claims, not safety.
+
+Snapshot memory, state, and disks are distinct resources. Firecracker diff snapshots cannot be loaded directly; metadata must capture base and ordered chain. Format consumers must reject unknown major schema versions and preserve unknown future fields only when a future schema explicitly permits it.

@@ -1,0 +1,7 @@
+# Compatibility model
+
+Compatibility is evidence-based and backend-specific, not a universal portability claim. Reports are `COMPATIBLE`, `INCOMPATIBLE`, `COMPATIBLE_WITH_WARNINGS`, `UNKNOWN`, or `INSUFFICIENT_METADATA` and include the checked fields, reasons, and validator/backend version. Architecture mismatch and known unsupported snapshot format are hard failures. Missing vendor/model/features or snapshot metadata is unknown/insufficient, not compatible. A VMM version difference warns unless that backend has a documented exact rule.
+
+For Firecracker, retain VMM release, independent snapshot format version, architecture, CPU vendor/model/features, vCPU/memory/device configuration, host-kernel information, and separate memory/state/disk resources. Firecracker v1.11 documentation says software and hardware should be identical for restore; only limited host-kernel cases are documented and explicitly not guaranteed. Never extrapolate a compatibility matrix. Diff snapshots carry their base digest and ordered chain, are not resumable until merged by compatible upstream tooling, and report incompatible with direct-restore requests.
+
+Host capability reports are provenance-labeled. A synthetic profile or simulated agent returns `SIMULATED`; it tests decision logic, not hardware. Real agent observations include timestamp, agent version, and measurement source. The interface allows independent validators for Cloud Hypervisor and QEMU; their snapshots are not interchangeable.

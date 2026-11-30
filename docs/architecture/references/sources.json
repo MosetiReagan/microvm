@@ -1,0 +1,98 @@
+[
+  {
+    "name": "firecracker-snapshots",
+    "url": "https://raw.githubusercontent.com/firecracker-microvm/firecracker/v1.11.0/docs/snapshotting/snapshot-support.md",
+    "sha256": "01382056f52a5a7d1e55ee261bfd2f36d8f622898596ccaced057f5082b52503",
+    "bytes": 30483,
+    "status": "retrieved"
+  },
+  {
+    "name": "firecracker-compatibility",
+    "url": "https://raw.githubusercontent.com/firecracker-microvm/firecracker/v1.11.0/docs/snapshotting/versioning.md",
+    "sha256": "9b8c6957d1cc14401f689bd1e75f56839df2cd3eaa3af127a34b476d952cb2fb",
+    "bytes": 6723,
+    "status": "retrieved"
+  },
+  {
+    "name": "firecracker-rootfs",
+    "url": "https://raw.githubusercontent.com/firecracker-microvm/firecracker/v1.11.0/docs/rootfs-and-kernel-setup.md",
+    "sha256": "02a87044ade3f2e0ead7d7231f673ece74e965502f4dbc9c2ae0d118089f5a8b",
+    "bytes": 5378,
+    "status": "retrieved"
+  },
+  {
+    "name": "firecracker-jailer",
+    "url": "https://raw.githubusercontent.com/firecracker-microvm/firecracker/v1.11.0/docs/jailer.md",
+    "sha256": "87d81b0fdb5b5d0b172db5b374f7f2f1879ec34423efb1360f9423a65c4edb72",
+    "bytes": 15772,
+    "status": "retrieved"
+  },
+  {
+    "name": "firecracker-design",
+    "url": "https://raw.githubusercontent.com/firecracker-microvm/firecracker/v1.11.0/docs/design.md",
+    "sha256": "f60528b41edc91f5d36a039cb53cbfcc9782bada2e5ff61a5bbe720ba8f52897",
+    "bytes": 9244,
+    "status": "retrieved"
+  },
+  {
+    "name": "oci-distribution",
+    "url": "https://raw.githubusercontent.com/opencontainers/distribution-spec/v1.1.1/spec.md",
+    "sha256": "360b29820869bfaac5f73ebfa30669c9172c069ef619f8c6689acc3bcef6f719",
+    "bytes": 47162,
+    "status": "retrieved"
+  },
+  {
+    "name": "linux-reflink",
+    "url": "https://man7.org/linux/man-pages/man2/ioctl_ficlone.2.html",
+    "sha256": "735fd1a52e87762e66eed8c557d6030cdb2fe774d69c12b68dd4cc39b1af7b29",
+    "bytes": 10307,
+    "status": "retrieved"
+  },
+  {
+    "name": "linux-rename",
+    "url": "https://man7.org/linux/man-pages/man2/rename.2.html",
+    "sha256": "8772946a809a0db54f4854f200908f10bee758ea452e8df5efd955bc3b8e6e57",
+    "bytes": 23571,
+    "status": "retrieved"
+  },
+  {
+    "name": "linux-fsync",
+    "url": "https://man7.org/linux/man-pages/man2/fsync.2.html",
+    "sha256": "f0a986d21500222ecb69580fc7a910f346c6b1ff1005ca515501fb05bb5d91f5",
+    "bytes": 15152,
+    "status": "retrieved"
+  },
+  {
+    "name": "dsse",
+    "url": "https://raw.githubusercontent.com/secure-systems-lab/dsse/master/protocol.md",
+    "sha256": "6c0d965475162230f9f461acf634b4d4b409eab1a1839d31a9c24c76b3676253",
+    "bytes": 6638,
+    "status": "retrieved"
+  },
+  {
+    "name": "intoto",
+    "url": "https://raw.githubusercontent.com/in-toto/attestation/v1.0/spec/v1/statement.md",
+    "status": "HTTP Error 404: Not Found"
+  },
+  {
+    "name": "http-range",
+    "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+    "sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a",
+    "bytes": 502941,
+    "status": "retrieved"
+  },
+  {
+    "name": "s3-api",
+    "url": "https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutObject.html",
+    "sha256": "c571449dfc138195ac8d49dc43e46314de707dc7a61d4ee2cd8fe6a2215747f1",
+    "bytes": 132207,
+    "status": "retrieved"
+  },
+  {
+    "name": "canonical-json",
+    "url": "https://www.rfc-editor.org/rfc/rfc8785.txt",
+    "sha256": "63d52294eb0e3f0014174288186d388b4ddbf2c67d1ce8af1d9726eb0c3ab240",
+    "bytes": 41879,
+    "status": "retrieved"
+  }
+]

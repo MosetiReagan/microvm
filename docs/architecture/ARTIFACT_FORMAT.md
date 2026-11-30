@@ -1,0 +1,7 @@
+# Artifact format
+
+The portable transport is a POSIX ustar archive named `.mvar`. It contains exactly one UTF-8 `manifest.json`, optional `signature.dsse.json`, and resource files whose relative paths are declared by the manifest. Use regular files only: absolute paths, `..`, duplicate entries, links, devices, undeclared payloads, duplicate resource names, excessive file counts/sizes, and truncated archives are rejected. Resource bytes are streamed; archive ordering does not imply snapshot semantics.
+
+`manifest.json` is schema-validated JSON, UTF-8, with one trailing newline when generated. Detached signatures cover RFC 8785 canonical JSON bytes of the parsed schema-v1 manifest, excluding whitespace and the signature envelope. Publication records the exact manifest digest. Resource digest is SHA-256 of the uncompressed bytes. The archive itself is a transport, not the artifact identity; repacking does not alter resource identity. A manifest's name+namespace+version is immutable after publication.
+
+Firecracker snapshots enumerate memory, state, and backing disks separately. A diff memory resource must name its exact base and ordered predecessor chain; it cannot be restored as a full snapshot by this registry. Packaging is not a restore-compatibility promise. Archive decompression is deliberately absent in v1, avoiding archive-bomb ambiguity; compression metadata is reserved in resource descriptors and must be `none` in schema v1.
