@@ -1,0 +1,46 @@
+services:
+  postgres:
+    image: postgres:16.15-bookworm
+    environment:
+      POSTGRES_USER: registry
+      POSTGRES_DB: registry
+      POSTGRES_PASSWORD: ${MVR_POSTGRES_PASSWORD:?Set MVR_POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U registry -d registry]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  registry:
+    build: .
+    ports: ["127.0.0.1:8080:8080"]
+    environment:
+      MVR_DATABASE_URL: postgresql://registry:${MVR_POSTGRES_PASSWORD}@postgres:5432/registry?sslmode=disable
+      MVR_BOOTSTRAP_TOKEN: ${MVR_BOOTSTRAP_TOKEN:?Set MVR_BOOTSTRAP_TOKEN in .env}
+      MVR_REPLICATION_TARGETS: '{"local":"/replica"}'
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - artifacts:/data
+      - replica:/replica
+    restart: unless-stopped
+    init: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs: [/tmp]
+  prometheus:
+    image: prom/prometheus:v3.7.3
+    profiles: [monitoring]
+    volumes:
+      - ./deployments/docker/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./deployments/docker/metrics.token:/etc/prometheus/metrics.token:ro
+    ports: ["127.0.0.1:9090:9090"]
+    depends_on: [registry]
+volumes:
+  postgres:
+  artifacts:
+  replica:

@@ -20,3 +20,5 @@ sdk/python/build/
 deployments/docker/metrics.token
 
 .demo-token
+
+.dev/

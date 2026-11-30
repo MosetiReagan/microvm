@@ -1,0 +1,7 @@
+MVR_DATABASE_URL=postgresql://registry:REPLACE@127.0.0.1:5432/registry?sslmode=require
+MVR_STORAGE_DIR=/var/lib/microvm-registry/data
+MVR_WEB_DIR=/opt/microvm/web
+MVR_LISTEN_ADDR=127.0.0.1:8080
+MVR_REQUIRE_SIGNATURES=true
+# Bootstrap with server --bootstrap, then remove this environment variable:
+# MVR_BOOTSTRAP_TOKEN=...

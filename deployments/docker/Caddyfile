@@ -1,0 +1,7 @@
+registry.example.com {
+    reverse_proxy registry:8080
+    request_body {
+        max_size 64GB
+    }
+    header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+}
