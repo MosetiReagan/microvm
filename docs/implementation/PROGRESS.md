@@ -15,3 +15,13 @@ Added migrations for organizations/namespaces, bcrypt users, scoped tokens, revo
 ## Milestone 3: distribution and storage adapters
 
 Implemented a Linux host agent, persistent verified LRU CAS cache, resumable ranged object retrieval with retries and bandwidth limits, durable prioritized transfer leases, local and S3-compatible replication with destination read-back verification, upload expiration, and optional separate worker. Firecracker socket operations are explicit library calls; the server never boots uploads. The SimulatedBackend labels results and never reports execution. Next: independent-process E2E, SDK, dashboard, packaging and release qualification.
+
+## Milestone 4: CLI, SDK, dashboard and independent-process E2E
+
+CLI now supports manifest generation, chunked resumable push, namespace-aware inspection, version/tag operations, remote verification, host jobs, cache control, diagnostic API commands and replication. Added installable dependency-free Python SDK with resumable uploads and verified ranged downloads. Added React/TypeScript dashboard with real API operations for artifacts, uploads, trust, hosts, jobs, cache, quotas, users, tokens, audit and retention; seeded demo mode uses real labelled records.
+
+Passed `scripts/test-db.sh python3 tests/e2e/lifecycle.py`: fresh server process, real PostgreSQL, generated ~10 MiB artifact, compression, signing, interrupted upload/resume, CLI push/pull, SDK object ranges, extraction, two independent simulated host-agent processes, cache reuse across restarts, replication, audit, isolation and real dry-run/destructive safe GC. Passed Chromium browser test against that live service, including desktop/mobile layouts and token creation. Browser testing caught and fixed one-time token loss during UI refresh. S3 multipart (32 MiB+) and full replication passed against a local Moto protocol service; this is not production S3 qualification.
+
+## Milestone 5: hardening in progress
+
+Added immutable deletion tombstones, signed in-toto/DSSE provenance, strict host credential routing, request limits, recovery diagnostics, cache-prune delivery, job lease renewal/cancellation and archive trailer checks. Race tests pass against real PostgreSQL. Initial vulnerability scan identified old pgx/x-text/AWS dependencies; upgraded to patched versions and Go 1.27.4. Subsequent govulncheck reports no vulnerabilities. Updated the Vite development dependency after npm audit; final checks and release packaging follow.
