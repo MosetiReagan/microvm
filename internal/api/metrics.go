@@ -24,11 +24,23 @@ microvm_registry_gc_deleted_objects_total %d
 	var physical, logical, failed, active, quarantine, lag, hosts, hits, misses int64
 	db := s.cfg.Database.Pool
 	ns := principal(r).Namespace
-	_ = db.QueryRow(r.Context(), `SELECT COALESCE(sum(size_bytes),0) FROM storage_objects`).Scan(&physical)
+	_ = db.QueryRow(r.Context(), `SELECT COALESCE(sum(size),0) FROM (SELECT ar.digest,max(ar.size_bytes) AS size FROM artifact_resources ar JOIN artifact_versions v USING(version_id) JOIN artifacts a USING(artifact_id) WHERE a.namespace=$1 GROUP BY ar.digest) objects`, ns).Scan(&physical)
 	_ = db.QueryRow(r.Context(), `SELECT COALESCE(sum(ar.size_bytes),0) FROM artifact_resources ar JOIN artifact_versions v USING(version_id) JOIN artifacts a USING(artifact_id) WHERE a.namespace=$1`, ns).Scan(&logical)
 	_ = db.QueryRow(r.Context(), `SELECT count(*) FILTER(WHERE status='failed'),count(*) FILTER(WHERE status='running') FROM transfers WHERE namespace=$1`, ns).Scan(&failed, &active)
 	_ = db.QueryRow(r.Context(), `SELECT count(*) FROM quarantines WHERE namespace=$1`, ns).Scan(&quarantine)
 	_ = db.QueryRow(r.Context(), `SELECT COALESCE(extract(epoch FROM now()-min(created_at)),0)::bigint FROM replication_jobs WHERE namespace=$1 AND status IN ('queued','running')`, ns).Scan(&lag)
 	_ = db.QueryRow(r.Context(), `SELECT count(*) FILTER(WHERE last_seen_at>now()-interval '2 minutes'),COALESCE(sum((cache->>'hits')::bigint),0),COALESCE(sum((cache->>'misses')::bigint),0) FROM hosts WHERE namespace=$1 AND revoked_at IS NULL`, ns).Scan(&hosts, &hits, &misses)
-	fmt.Fprintf(w, "microvm_registry_storage_physical_bytes %d\nmicrovm_registry_storage_logical_bytes %d\nmicrovm_registry_failed_transfers %d\nmicrovm_registry_active_transfers %d\nmicrovm_registry_quarantined_artifacts %d\nmicrovm_registry_replication_lag_seconds %d\nmicrovm_registry_healthy_hosts %d\nmicrovm_registry_cache_hits %d\nmicrovm_registry_cache_misses %d\n", physical, logical, failed, active, quarantine, lag, hosts, hits, misses)
+	fmt.Fprintf(w, "microvm_registry_storage_physical_bytes %d\nmicrovm_registry_storage_logical_bytes %d\nmicrovm_registry_failed_transfers %d\nmicrovm_registry_active_transfers %d\nmicrovm_registry_quarantined_artifacts %d\nmicrovm_registry_replication_lag_seconds %d\nmicrovm_registry_deduplication_saved_bytes %d\n", physical, logical, failed, active, quarantine, lag, max(logical-physical, 0))
+	rows, err := db.Query(r.Context(), `SELECT source,count(*) FILTER(WHERE last_seen_at>now()-interval '2 minutes'),COALESCE(sum((cache->>'hits')::bigint),0),COALESCE(sum((cache->>'misses')::bigint),0) FROM hosts WHERE namespace=$1 AND revoked_at IS NULL GROUP BY source`, ns)
+	if err == nil {
+		defer rows.Close()
+		for rows.Next() {
+			var source string
+			var healthy, hits, misses int64
+			if rows.Scan(&source, &healthy, &hits, &misses) == nil {
+				fmt.Fprintf(w, "microvm_registry_healthy_hosts{source=%q} %d\nmicrovm_registry_cache_hits{source=%q} %d\nmicrovm_registry_cache_misses{source=%q} %d\n", source, healthy, source, hits, source, misses)
+			}
+		}
+	}
+
 }

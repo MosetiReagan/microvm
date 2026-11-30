@@ -1,0 +1,4044 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "MicroVM Artifact Registry",
+    "version": "0.1.0",
+    "description": "All tenant operations use the namespace in the bearer credential. See API.md for policies and streaming details."
+  },
+  "security": [
+    {
+      "bearer": []
+    }
+  ],
+  "paths": {
+    "/api/v1/artifacts/{namespace}/{name}/{version}": {
+      "delete": {
+        "operationId": "delete_api_v1_artifacts_namespace_name_version",
+        "summary": "DELETE /api/v1/artifacts/{namespace}/{name}/{version}",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          },
+          "204": {
+            "description": "Completed without response body"
+          }
+        },
+        "parameters": [
+          {
+            "name": "namespace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "get": {
+        "operationId": "get_api_v1_artifacts_namespace_name_version",
+        "summary": "GET /api/v1/artifacts/{namespace}/{name}/{version}",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "namespace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/artifacts/{namespace}/{name}/{version}/tags/{tag}": {
+      "delete": {
+        "operationId": "delete_api_v1_artifacts_namespace_name_version_tags_tag",
+        "summary": "DELETE /api/v1/artifacts/{namespace}/{name}/{version}/tags/{tag}",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          },
+          "204": {
+            "description": "Completed without response body"
+          }
+        },
+        "parameters": [
+          {
+            "name": "namespace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tag",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "put": {
+        "operationId": "put_api_v1_artifacts_namespace_name_version_tags_tag",
+        "summary": "PUT /api/v1/artifacts/{namespace}/{name}/{version}/tags/{tag}",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          },
+          "204": {
+            "description": "Completed without response body"
+          }
+        },
+        "parameters": [
+          {
+            "name": "namespace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tag",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/cache/{id}": {
+      "delete": {
+        "operationId": "delete_api_v1_cache_id",
+        "summary": "DELETE /api/v1/cache/{id}",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          },
+          "204": {
+            "description": "Completed without response body"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "get": {
+        "operationId": "get_api_v1_cache_id",
+        "summary": "GET /api/v1/cache/{id}",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/hosts/{id}": {
+      "delete": {
+        "operationId": "delete_api_v1_hosts_id",
+        "summary": "DELETE /api/v1/hosts/{id}",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          },
+          "204": {
+            "description": "Completed without response body"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "get": {
+        "operationId": "get_api_v1_hosts_id",
+        "summary": "GET /api/v1/hosts/{id}",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/publishers/{id}": {
+      "delete": {
+        "operationId": "delete_api_v1_publishers_id",
+        "summary": "DELETE /api/v1/publishers/{id}",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          },
+          "204": {
+            "description": "Completed without response body"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/replication/{id}": {
+      "delete": {
+        "operationId": "delete_api_v1_replication_id",
+        "summary": "DELETE /api/v1/replication/{id}",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          },
+          "204": {
+            "description": "Completed without response body"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "get": {
+        "operationId": "get_api_v1_replication_id",
+        "summary": "GET /api/v1/replication/{id}",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/tokens/{id}": {
+      "delete": {
+        "operationId": "delete_api_v1_tokens_id",
+        "summary": "DELETE /api/v1/tokens/{id}",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          },
+          "204": {
+            "description": "Completed without response body"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/transfers/{id}": {
+      "delete": {
+        "operationId": "delete_api_v1_transfers_id",
+        "summary": "DELETE /api/v1/transfers/{id}",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          },
+          "204": {
+            "description": "Completed without response body"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "get": {
+        "operationId": "get_api_v1_transfers_id",
+        "summary": "GET /api/v1/transfers/{id}",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "patch_api_v1_transfers_id",
+        "summary": "PATCH /api/v1/transfers/{id}",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          },
+          "204": {
+            "description": "Completed without response body"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string"
+                  },
+                  "bytes_done": {
+                    "type": "integer"
+                  },
+                  "error": {
+                    "type": "string"
+                  },
+                  "lease_id": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/uploads/{id}": {
+      "delete": {
+        "operationId": "delete_api_v1_uploads_id",
+        "summary": "DELETE /api/v1/uploads/{id}",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          },
+          "204": {
+            "description": "Completed without response body"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "get": {
+        "operationId": "get_api_v1_uploads_id",
+        "summary": "GET /api/v1/uploads/{id}",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "patch_api_v1_uploads_id",
+        "summary": "PATCH /api/v1/uploads/{id}",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          },
+          "204": {
+            "description": "Completed without response body"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Upload-Offset",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Chunk-SHA256",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/": {
+      "get": {
+        "operationId": "get_api_v1",
+        "summary": "GET /api/v1/",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/artifacts": {
+      "get": {
+        "operationId": "get_api_v1_artifacts",
+        "summary": "GET /api/v1/artifacts",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/artifacts/{namespace}/{name}/versions": {
+      "get": {
+        "operationId": "get_api_v1_artifacts_namespace_name_versions",
+        "summary": "GET /api/v1/artifacts/{namespace}/{name}/versions",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "namespace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/artifacts/{namespace}/{name}/{version}/bundle": {
+      "get": {
+        "operationId": "get_api_v1_artifacts_namespace_name_version_bundle",
+        "summary": "GET /api/v1/artifacts/{namespace}/{name}/{version}/bundle",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "namespace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/artifacts/{namespace}/{name}/{version}/provenance": {
+      "get": {
+        "operationId": "get_api_v1_artifacts_namespace_name_version_provenance",
+        "summary": "GET /api/v1/artifacts/{namespace}/{name}/{version}/provenance",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "namespace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "post": {
+        "operationId": "post_api_v1_artifacts_namespace_name_version_provenance",
+        "summary": "POST /api/v1/artifacts/{namespace}/{name}/{version}/provenance",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          },
+          "201": {
+            "description": "Created"
+          }
+        },
+        "parameters": [
+          {
+            "name": "namespace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DSSEEnvelope"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/audit": {
+      "get": {
+        "operationId": "get_api_v1_audit",
+        "summary": "GET /api/v1/audit",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/cache": {
+      "get": {
+        "operationId": "get_api_v1_cache",
+        "summary": "GET /api/v1/cache",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/capabilities.json": {
+      "get": {
+        "operationId": "get_api_v1_capabilities_json",
+        "summary": "GET /api/v1/capabilities.json",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/diagnostics": {
+      "get": {
+        "operationId": "get_api_v1_diagnostics",
+        "summary": "GET /api/v1/diagnostics",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/hosts": {
+      "get": {
+        "operationId": "get_api_v1_hosts",
+        "summary": "GET /api/v1/hosts",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ]
+      },
+      "post": {
+        "operationId": "post_api_v1_hosts",
+        "summary": "POST /api/v1/hosts",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          },
+          "201": {
+            "description": "Created"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "profile": {
+                    "type": "object"
+                  },
+                  "simulated": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "operationId": "get_api_v1_me",
+        "summary": "GET /api/v1/me",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/namespaces": {
+      "get": {
+        "operationId": "get_api_v1_namespaces",
+        "summary": "GET /api/v1/namespaces",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ]
+      },
+      "post": {
+        "operationId": "post_api_v1_namespaces",
+        "summary": "POST /api/v1/namespaces",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          },
+          "201": {
+            "description": "Created"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "organization": {
+                    "type": "string"
+                  },
+                  "quota_bytes": {
+                    "type": "integer"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/objects/{digest}": {
+      "get": {
+        "operationId": "get_api_v1_objects_digest",
+        "summary": "GET /api/v1/objects/{digest}",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          },
+          "206": {
+            "description": "Partial object content"
+          }
+        },
+        "parameters": [
+          {
+            "name": "digest",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Range",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/openapi.json": {
+      "get": {
+        "operationId": "get_api_v1_openapi_json",
+        "summary": "GET /api/v1/openapi.json",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/organizations": {
+      "get": {
+        "operationId": "get_api_v1_organizations",
+        "summary": "GET /api/v1/organizations",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ]
+      },
+      "post": {
+        "operationId": "post_api_v1_organizations",
+        "summary": "POST /api/v1/organizations",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          },
+          "201": {
+            "description": "Created"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/publishers": {
+      "get": {
+        "operationId": "get_api_v1_publishers",
+        "summary": "GET /api/v1/publishers",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ]
+      },
+      "post": {
+        "operationId": "post_api_v1_publishers",
+        "summary": "POST /api/v1/publishers",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          },
+          "201": {
+            "description": "Created"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "publisher": {
+                    "type": "string"
+                  },
+                  "public_key": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/quarantine": {
+      "get": {
+        "operationId": "get_api_v1_quarantine",
+        "summary": "GET /api/v1/quarantine",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/replication": {
+      "get": {
+        "operationId": "get_api_v1_replication",
+        "summary": "GET /api/v1/replication",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ]
+      },
+      "post": {
+        "operationId": "post_api_v1_replication",
+        "summary": "POST /api/v1/replication",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          },
+          "201": {
+            "description": "Created"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "artifact": {
+                    "type": "string"
+                  },
+                  "target": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/replication-targets": {
+      "get": {
+        "operationId": "get_api_v1_replication_targets",
+        "summary": "GET /api/v1/replication-targets",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/retention": {
+      "get": {
+        "operationId": "get_api_v1_retention",
+        "summary": "GET /api/v1/retention",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ]
+      },
+      "put": {
+        "operationId": "put_api_v1_retention",
+        "summary": "PUT /api/v1/retention",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          },
+          "204": {
+            "description": "Completed without response body"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "keep_versions": {
+                    "type": "integer"
+                  },
+                  "min_age_hours": {
+                    "type": "integer"
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings": {
+      "get": {
+        "operationId": "get_api_v1_settings",
+        "summary": "GET /api/v1/settings",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ]
+      },
+      "put": {
+        "operationId": "put_api_v1_settings",
+        "summary": "PUT /api/v1/settings",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          },
+          "204": {
+            "description": "Completed without response body"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "quota_bytes": {
+                    "type": "integer"
+                  },
+                  "require_signatures": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/status": {
+      "get": {
+        "operationId": "get_api_v1_status",
+        "summary": "GET /api/v1/status",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/tokens": {
+      "get": {
+        "operationId": "get_api_v1_tokens",
+        "summary": "GET /api/v1/tokens",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ]
+      },
+      "post": {
+        "operationId": "post_api_v1_tokens",
+        "summary": "POST /api/v1/tokens",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          },
+          "201": {
+            "description": "Created"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "subject": {
+                    "type": "string"
+                  },
+                  "role": {
+                    "type": "string"
+                  },
+                  "expires_in_hours": {
+                    "type": "integer"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/transfers": {
+      "get": {
+        "operationId": "get_api_v1_transfers",
+        "summary": "GET /api/v1/transfers",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ]
+      },
+      "post": {
+        "operationId": "post_api_v1_transfers",
+        "summary": "POST /api/v1/transfers",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          },
+          "201": {
+            "description": "Created"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "artifact": {
+                    "type": "string"
+                  },
+                  "host_id": {
+                    "type": "string"
+                  },
+                  "priority": {
+                    "type": "integer"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/uploads": {
+      "get": {
+        "operationId": "get_api_v1_uploads",
+        "summary": "GET /api/v1/uploads",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ]
+      },
+      "post": {
+        "operationId": "post_api_v1_uploads",
+        "summary": "POST /api/v1/uploads",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          },
+          "201": {
+            "description": "Created"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "size_bytes": {
+                    "type": "integer"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users": {
+      "get": {
+        "operationId": "get_api_v1_users",
+        "summary": "GET /api/v1/users",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ]
+      },
+      "post": {
+        "operationId": "post_api_v1_users",
+        "summary": "POST /api/v1/users",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          },
+          "201": {
+            "description": "Created"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "username": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  },
+                  "role": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "get_health",
+        "summary": "GET /health",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          }
+        },
+        "security": []
+      }
+    },
+    "/metrics": {
+      "get": {
+        "operationId": "get_metrics",
+        "summary": "GET /metrics",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          }
+        }
+      }
+    },
+    "/ready": {
+      "get": {
+        "operationId": "get_ready",
+        "summary": "GET /ready",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/v1/artifacts/publish": {
+      "post": {
+        "operationId": "post_api_v1_artifacts_publish",
+        "summary": "POST /api/v1/artifacts/publish",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          },
+          "201": {
+            "description": "Created"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/artifacts/{namespace}/{name}/archive": {
+      "post": {
+        "operationId": "post_api_v1_artifacts_namespace_name_archive",
+        "summary": "POST /api/v1/artifacts/{namespace}/{name}/archive",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          },
+          "201": {
+            "description": "Created"
+          }
+        },
+        "parameters": [
+          {
+            "name": "namespace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/artifacts/{namespace}/{name}/{version}/verify": {
+      "post": {
+        "operationId": "post_api_v1_artifacts_namespace_name_version_verify",
+        "summary": "POST /api/v1/artifacts/{namespace}/{name}/{version}/verify",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          },
+          "201": {
+            "description": "Created"
+          }
+        },
+        "parameters": [
+          {
+            "name": "namespace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/compatibility/check": {
+      "post": {
+        "operationId": "post_api_v1_compatibility_check",
+        "summary": "POST /api/v1/compatibility/check",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          },
+          "201": {
+            "description": "Created"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "artifact": {
+                    "type": "string"
+                  },
+                  "host_id": {
+                    "type": "string"
+                  },
+                  "host": {
+                    "type": "object"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/gc": {
+      "post": {
+        "operationId": "post_api_v1_gc",
+        "summary": "POST /api/v1/gc",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          },
+          "201": {
+            "description": "Created"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "dry_run": {
+                    "type": "boolean"
+                  },
+                  "min_age_seconds": {
+                    "type": "integer"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hosts/{id}/claim": {
+      "post": {
+        "operationId": "post_api_v1_hosts_id_claim",
+        "summary": "POST /api/v1/hosts/{id}/claim",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          },
+          "201": {
+            "description": "Created"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/hosts/{id}/heartbeat": {
+      "post": {
+        "operationId": "post_api_v1_hosts_id_heartbeat",
+        "summary": "POST /api/v1/hosts/{id}/heartbeat",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          },
+          "201": {
+            "description": "Created"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "profile": {
+                    "type": "object"
+                  },
+                  "cache": {
+                    "type": "object"
+                  },
+                  "agent_version": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/login": {
+      "post": {
+        "operationId": "post_api_v1_login",
+        "summary": "POST /api/v1/login",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          },
+          "201": {
+            "description": "Created"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "username": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  },
+                  "namespace": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/recover": {
+      "post": {
+        "operationId": "post_api_v1_recover",
+        "summary": "POST /api/v1/recover",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          },
+          "201": {
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/retention/run": {
+      "post": {
+        "operationId": "post_api_v1_retention_run",
+        "summary": "POST /api/v1/retention/run",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          },
+          "201": {
+            "description": "Created"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "dry_run": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/uploads/{id}/publish": {
+      "post": {
+        "operationId": "post_api_v1_uploads_id_publish",
+        "summary": "POST /api/v1/uploads/{id}/publish",
+        "responses": {
+          "200": {
+            "description": "Successful JSON response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing, expired or revoked credential"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          },
+          "404": {
+            "description": "Not found in credential namespace"
+          },
+          "409": {
+            "description": "Immutable conflict, offset or lease conflict"
+          },
+          "422": {
+            "description": "Validation or trust policy rejection"
+          },
+          "429": {
+            "description": "Rate or concurrency limit"
+          },
+          "201": {
+            "description": "Created"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Manifest": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:microvm-artifact-registry:manifest:1.0",
+        "title": "MicroVM Artifact Manifest v1",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "artifact",
+          "platform",
+          "runtime",
+          "resources"
+        ],
+        "properties": {
+          "schema_version": {
+            "const": "1.0"
+          },
+          "artifact": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "namespace",
+              "name",
+              "version",
+              "type"
+            ],
+            "properties": {
+              "namespace": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,62}$"
+              },
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$"
+              },
+              "type": {
+                "enum": [
+                  "microvm-image",
+                  "rootfs",
+                  "kernel",
+                  "snapshot",
+                  "runtime-package"
+                ]
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "publisher": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "labels": {
+                "type": "object",
+                "maxProperties": 128,
+                "additionalProperties": {
+                  "type": "string",
+                  "maxLength": 1024
+                }
+              },
+              "annotations": {
+                "type": "object",
+                "maxProperties": 128,
+                "additionalProperties": {
+                  "type": "string",
+                  "maxLength": 4096
+                }
+              }
+            }
+          },
+          "platform": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "architecture",
+              "os"
+            ],
+            "properties": {
+              "architecture": {
+                "enum": [
+                  "x86_64",
+                  "aarch64"
+                ]
+              },
+              "os": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "kernel": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "version": {
+                    "type": "string"
+                  },
+                  "cmdline": {
+                    "type": "string",
+                    "maxLength": 4096
+                  }
+                }
+              }
+            }
+          },
+          "runtime": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "backend"
+            ],
+            "properties": {
+              "backend": {
+                "enum": [
+                  "firecracker",
+                  "cloud-hypervisor",
+                  "qemu",
+                  "generic"
+                ]
+              },
+              "vmm_version": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "snapshot_version": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "cpu": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "vendor": {
+                    "type": "string"
+                  },
+                  "model": {
+                    "type": "string"
+                  },
+                  "features": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "machine": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          },
+          "resources": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 256,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "role",
+                "path",
+                "digest",
+                "size"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "role": {
+                  "enum": [
+                    "kernel",
+                    "rootfs",
+                    "disk",
+                    "snapshot-memory",
+                    "snapshot-state",
+                    "runtime-config",
+                    "other"
+                  ]
+                },
+                "path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                },
+                "digest": {
+                  "type": "string",
+                  "pattern": "^sha256:[a-f0-9]{64}$"
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "compression": {
+                  "const": "none"
+                },
+                "snapshot": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "full",
+                        "diff"
+                      ]
+                    },
+                    "base_digest": {
+                      "type": "string",
+                      "pattern": "^sha256:[a-f0-9]{64}$"
+                    },
+                    "sequence": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 512
+            }
+          },
+          "provenance": {
+            "type": "object"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "artifact": {
+                  "properties": {
+                    "type": {
+                      "const": "microvm-image"
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "allOf": [
+                {
+                  "properties": {
+                    "resources": {
+                      "contains": {
+                        "properties": {
+                          "role": {
+                            "const": "kernel"
+                          }
+                        },
+                        "required": [
+                          "role"
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "artifact": {
+                  "properties": {
+                    "type": {
+                      "const": "kernel"
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "allOf": [
+                {
+                  "properties": {
+                    "resources": {
+                      "contains": {
+                        "properties": {
+                          "role": {
+                            "const": "kernel"
+                          }
+                        },
+                        "required": [
+                          "role"
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "artifact": {
+                  "properties": {
+                    "type": {
+                      "const": "snapshot"
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "allOf": [
+                {
+                  "properties": {
+                    "resources": {
+                      "contains": {
+                        "properties": {
+                          "role": {
+                            "const": "snapshot-memory"
+                          }
+                        },
+                        "required": [
+                          "role"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "resources": {
+                      "contains": {
+                        "properties": {
+                          "role": {
+                            "const": "snapshot-state"
+                          }
+                        },
+                        "required": [
+                          "role"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "resources": {
+                      "contains": {
+                        "properties": {
+                          "role": {
+                            "const": "runtime-config"
+                          }
+                        },
+                        "required": [
+                          "role"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "runtime": {
+                      "required": [
+                        "vmm_version",
+                        "snapshot_version"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "DSSEEnvelope": {
+        "type": "object",
+        "required": [
+          "payloadType",
+          "payload",
+          "signatures"
+        ],
+        "properties": {
+          "payloadType": {
+            "type": "string"
+          },
+          "payload": {
+            "type": "string",
+            "contentEncoding": "base64"
+          },
+          "signatures": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "keyid",
+                "sig"
+              ],
+              "properties": {
+                "keyid": {
+                  "type": "string"
+                },
+                "sig": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

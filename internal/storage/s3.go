@@ -57,6 +57,8 @@ func NewS3(ctx context.Context, c S3Config) (*S3, error) {
 		return nil, err
 	}
 	client := s3.NewFromConfig(cfg, func(o *s3.Options) {
+		o.ResponseChecksumValidation = aws.ResponseChecksumValidationWhenRequired
+		o.RequestChecksumCalculation = aws.RequestChecksumCalculationWhenRequired
 		o.UsePathStyle = c.Endpoint != ""
 		if c.Endpoint != "" {
 			o.BaseEndpoint = aws.String(c.Endpoint)
@@ -94,7 +96,22 @@ func (s *S3) Verify(ctx context.Context, key, digest string, size int64) error {
 	return nil
 }
 func (s *S3) Put(ctx context.Context, key string, src io.ReadSeeker, size int64, digest string) error {
-	_, err := s.client.HeadObject(ctx, &s3.HeadObjectInput{Bucket: &s.bucket, Key: aws.String(s.key(key))})
+	if _, err := src.Seek(0, io.SeekStart); err != nil {
+		return err
+	}
+	h := sha256.New()
+	n, err := io.Copy(h, io.LimitReader(src, size+1))
+	if err != nil {
+		return err
+	}
+	if n != size || "sha256:"+hex.EncodeToString(h.Sum(nil)) != digest {
+		return errors.New("S3 source integrity mismatch")
+	}
+	if _, err := src.Seek(0, io.SeekStart); err != nil {
+		return err
+	}
+
+	_, err = s.client.HeadObject(ctx, &s3.HeadObjectInput{Bucket: &s.bucket, Key: aws.String(s.key(key))})
 	if err == nil {
 		return s.Verify(ctx, key, digest, size)
 	}

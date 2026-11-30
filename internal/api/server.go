@@ -85,7 +85,7 @@ func New(cfg Config) *Server {
 }
 
 func (s *Server) Handler() http.Handler {
-	authed := auth.Middleware(s.cfg.Database.Pool, s.mux, func(r *http.Request) bool {
+	authed := auth.Middleware(s.cfg.Database.Pool, s.enforceHost(s.mux), func(r *http.Request) bool {
 		return r.URL.Path == "/health" || r.URL.Path == "/ready" || r.URL.Path == "/api/v1/login" || !strings.HasPrefix(r.URL.Path, "/api/") && r.URL.Path != "/metrics"
 	})
 	return s.requestContext(s.accessLog(s.protect(authed)))
@@ -234,6 +234,7 @@ func (s *Server) publish(w http.ResponseWriter, r *http.Request) {
 		if errors.As(err, &maxErr) {
 			writeError(w, 413, "bundle exceeds configured limit")
 		} else {
+			s.quarantine(r, "", "invalid bundle: "+err.Error())
 			writeError(w, 400, "invalid bundle: "+err.Error())
 		}
 		return
@@ -271,10 +272,7 @@ func (s *Server) publish(w http.ResponseWriter, r *http.Request) {
 		result := signing.Verify(m, env, keys)
 		verified = result.Verified
 		keyID = result.KeyID
-		if (s.cfg.RequireSignatures || nsRequired) && !verified {
-			writeError(w, 422, "signature did not verify with a trusted publisher key")
-			return
-		}
+
 	}
 	if len(bundle.Signature) > 0 && !verified {
 		s.verificationFailures.Add(1)
@@ -348,6 +346,15 @@ func (s *Server) publish(w http.ResponseWriter, r *http.Request) {
 	}
 	if logical > quota-incoming {
 		writeError(w, 413, "namespace quota exceeded")
+		return
+	}
+	var tombstoned bool
+	if err := tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM version_tombstones WHERE namespace=$1 AND name=$2 AND version=$3)`, p.Namespace, m.Artifact.Name, m.Artifact.Version).Scan(&tombstoned); err != nil {
+		writeError(w, 500, "immutability check failed")
+		return
+	}
+	if tombstoned {
+		writeError(w, 409, "deleted versions cannot be republished; choose a new version")
 		return
 	}
 	var versionID int64
@@ -519,8 +526,9 @@ func (s *Server) getObject(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("ETag", "\""+strings.TrimPrefix(digest, "sha256:")+"\"")
 	w.Header().Set("Cache-Control", "private, max-age=0")
 	w.Header().Set("Content-Type", "application/octet-stream")
-	http.ServeContent(w, r, digest, st.ModTime(), f)
-	s.downloaded.Add(st.Size())
+	cw := &countWriter{ResponseWriter: w}
+	http.ServeContent(cw, r, digest, st.ModTime(), f)
+	s.downloaded.Add(cw.bytes)
 }
 
 func (s *Server) createToken(w http.ResponseWriter, r *http.Request) {
@@ -603,7 +611,7 @@ func (s *Server) listAudit(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) registerHost(w http.ResponseWriter, r *http.Request) {
 	p := principal(r)
-	if err := auth.RequireRole(p, "host-agent", "publisher", "administrator"); err != nil {
+	if err := auth.RequireRole(p, "administrator"); err != nil {
 		writeError(w, 403, "host registration role required")
 		return
 	}
@@ -769,3 +777,14 @@ func insertAudit(ctx context.Context, tx pgx.Tx, p auth.Principal, namespace, ac
 
 // Compile-time assertion protects the HTTP boundary from accidentally exposing
 // the lower-level pool rather than the authenticated API handler.
+
+type countWriter struct {
+	http.ResponseWriter
+	bytes int64
+}
+
+func (w *countWriter) Write(b []byte) (int, error) {
+	n, e := w.ResponseWriter.Write(b)
+	w.bytes += int64(n)
+	return n, e
+}

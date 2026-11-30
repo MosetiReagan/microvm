@@ -8,7 +8,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"net"
 	"net/http"
 	"os"
@@ -18,7 +17,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jackc/pgx/v5"
 	"github.com/microvm-registry/microvm-registry/internal/auth"
 	"github.com/microvm-registry/microvm-registry/internal/database"
 	"github.com/microvm-registry/microvm-registry/internal/manifest"
@@ -69,6 +67,10 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("DELETE /api/v1/artifacts/{namespace}/{name}/{version}/tags/{tag}", s.tag)
 	s.mux.HandleFunc("GET /api/v1/artifacts/{namespace}/{name}/versions", s.versions)
 	s.mux.HandleFunc("POST /api/v1/artifacts/{namespace}/{name}/archive", s.archive)
+	s.mux.HandleFunc("GET /api/v1/diagnostics", s.diagnostics)
+	s.mux.HandleFunc("POST /api/v1/recover", s.recover)
+	s.contractRoutes()
+	s.provenanceRoutes()
 	s.uploadRoutes()
 	s.distributionRoutes()
 	if s.cfg.WebDir != "" {
@@ -78,13 +80,18 @@ func (s *Server) routes() {
 func (s *Server) protect(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != "GET" && r.Method != "HEAD" {
-			if origin := r.Header.Get("Origin"); origin != "" && !strings.HasSuffix(origin, "://"+r.Host) {
+			if origin := r.Header.Get("Origin"); origin != "" && origin != "http://"+r.Host && origin != "https://"+r.Host {
 				writeError(w, 403, "cross-origin mutation rejected")
 				return
 			}
 		}
-		if r.URL.Path == "/api/v1/login" {
+		if strings.HasPrefix(r.URL.Path, "/api/") {
 			host, _, _ := net.SplitHostPort(r.RemoteAddr)
+			limit := 600
+			if r.URL.Path == "/api/v1/login" {
+				host += "/login"
+				limit = 10
+			}
 			s.limitMu.Lock()
 			v := s.loginAttempts[host]
 			now := time.Now()
@@ -93,7 +100,7 @@ func (s *Server) protect(next http.Handler) http.Handler {
 			}
 			v.count++
 			s.loginAttempts[host] = v
-			limited := v.count > 10
+			limited := v.count > limit
 			if len(s.loginAttempts) > 10000 {
 				for k, x := range s.loginAttempts {
 					if now.Sub(x.start) > time.Minute {
@@ -104,7 +111,7 @@ func (s *Server) protect(next http.Handler) http.Handler {
 			s.limitMu.Unlock()
 			if limited {
 				w.Header().Set("Retry-After", "60")
-				writeError(w, 429, "login rate limit exceeded")
+				writeError(w, 429, "request rate limit exceeded")
 				return
 			}
 		}
@@ -454,6 +461,9 @@ func (s *Server) storageStatus(w http.ResponseWriter, r *http.Request) {
 	s.queryJSON(w, r, `WITH objects AS (SELECT ar.digest,max(ar.size_bytes) AS size,count(*) AS refs FROM artifact_resources ar JOIN artifact_versions v USING(version_id) JOIN artifacts a USING(artifact_id) WHERE a.namespace=$1 GROUP BY ar.digest) SELECT jsonb_build_object('namespace',$1::text,'objects',count(*),'physical_bytes',COALESCE(sum(size),0),'logical_bytes',COALESCE(sum(size*refs),0),'deduplication_saved_bytes',COALESCE(sum(size*(refs-1)),0),'references',COALESCE(sum(refs),0),'scope','namespace reachable objects') FROM objects`, p.Namespace)
 }
 func (s *Server) quarantine(r *http.Request, digest, reason string) {
+	report, _ := json.Marshal(map[string]any{"manifest_digest": digest, "reason": reason, "namespace": principal(r).Namespace, "created_at": time.Now().UTC()})
+	path := filepath.Join(s.cfg.Storage.Root(), "quarantine", randomID()+".json")
+	_ = os.WriteFile(path, report, 0600)
 	_, _ = s.cfg.Database.Pool.Exec(r.Context(), `INSERT INTO quarantines(namespace,reason,manifest_digest) VALUES($1,$2,$3)`, principal(r).Namespace, reason, digest)
 }
 func (s *Server) quarantines(w http.ResponseWriter, r *http.Request) {
@@ -693,6 +703,3 @@ func (s *Server) retention(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, 200, map[string]any{"dry_run": dry, "versions": items})
 }
-
-var _ = io.EOF
-var _ = pgx.ErrNoRows

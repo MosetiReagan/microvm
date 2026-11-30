@@ -94,8 +94,24 @@ func (s *Server) heartbeat(w http.ResponseWriter, r *http.Request) {
 	if len(req.Cache) == 0 {
 		req.Cache = json.RawMessage(`{}`)
 	}
+	var cacheFields map[string]json.RawMessage
+	if json.Unmarshal(req.Cache, &cacheFields) != nil || cacheFields == nil {
+		writeError(w, 400, "cache must be an object")
+		return
+	}
+	for _, key := range []string{"bytes", "objects", "quota_bytes", "hits", "misses"} {
+		if value, ok := cacheFields[key]; ok {
+			var n int64
+			if json.Unmarshal(value, &n) != nil || n < 0 {
+				writeError(w, 400, "cache counts must be nonnegative integers")
+				return
+			}
+		}
+	}
+	delete(cacheFields, "prune_requested")
+	req.Cache, _ = json.Marshal(cacheFields)
 	raw, _ := json.Marshal(req.Profile)
-	res, err := s.cfg.Database.Pool.Exec(r.Context(), `UPDATE hosts SET profile=$1,cache=$2,agent_version=$3,last_seen_at=now() WHERE host_id=$4 AND namespace=$5 AND revoked_at IS NULL AND source=$6`, raw, []byte(req.Cache), req.AgentVersion, id, principal(r).Namespace, req.Profile.Source)
+	res, err := s.cfg.Database.Pool.Exec(r.Context(), `UPDATE hosts SET profile=$1,cache=$2::jsonb || CASE WHEN cache->'prune_requested'='true'::jsonb THEN '{"prune_requested":true}'::jsonb ELSE '{}'::jsonb END,agent_version=$3,last_seen_at=now() WHERE host_id=$4 AND namespace=$5 AND revoked_at IS NULL AND source=$6`, raw, []byte(req.Cache), req.AgentVersion, id, principal(r).Namespace, req.Profile.Source)
 	if err != nil || res.RowsAffected() == 0 {
 		writeError(w, 409, "host missing, revoked, or source changed")
 		return

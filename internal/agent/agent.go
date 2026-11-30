@@ -50,6 +50,9 @@ func (a *Agent) Once(ctx context.Context) (bool, error) {
 		if err := a.Cache.Prune(); err != nil {
 			return false, err
 		}
+		if err := a.Heartbeat(ctx); err != nil {
+			return false, err
+		}
 	}
 	if claim.Job == nil {
 		return false, nil
@@ -69,7 +72,28 @@ func (a *Agent) Once(ctx context.Context) (bool, error) {
 		_, err := a.Client.DoJSON(ctx, "PATCH", "/api/v1/transfers/"+job.ID, map[string]any{"status": status, "error": msg, "bytes_done": n, "lease_id": job.Lease})
 		return err
 	}
-	n, downloadErr := a.fetch(ctx, job.Namespace, name, version, func(n int64) error { return progress("running", "", n) })
+	jobCtx, cancelJob := context.WithCancel(ctx)
+	defer cancelJob()
+	renewDone := make(chan struct{})
+	go func() {
+		defer close(renewDone)
+		ticker := time.NewTicker(10 * time.Second)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-jobCtx.Done():
+				return
+			case <-ticker.C:
+				if err := progress("running", "", 0); err != nil {
+					cancelJob()
+					return
+				}
+			}
+		}
+	}()
+	n, downloadErr := a.fetch(jobCtx, job.Namespace, name, version, func(n int64) error { return progress("running", "", n) })
+	cancelJob()
+	<-renewDone
 	status, msg := "complete", ""
 	if downloadErr != nil {
 		status = "failed"

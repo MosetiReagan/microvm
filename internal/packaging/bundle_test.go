@@ -19,7 +19,7 @@ func fixture(t *testing.T) (manifest.Manifest, []byte) {
 	body := bytes.Repeat([]byte("snapshot-data"), 1024)
 	sum := sha256.Sum256(body)
 	digest := "sha256:" + hex.EncodeToString(sum[:])
-	m := manifest.Manifest{SchemaVersion: "1.0", Artifact: manifest.Artifact{Namespace: "local", Name: "guest", Version: "1.0", Type: "microvm-image"}, Platform: manifest.Platform{Architecture: "x86_64", OS: "linux"}, Runtime: manifest.Runtime{Backend: "firecracker"}, Resources: []manifest.Resource{{Name: "root", Role: "rootfs", Path: "rootfs.ext4", Digest: digest, Size: int64(len(body))}}}
+	m := manifest.Manifest{SchemaVersion: "1.0", Artifact: manifest.Artifact{Namespace: "local", Name: "guest", Version: "1.0", Type: "rootfs"}, Platform: manifest.Platform{Architecture: "x86_64", OS: "linux"}, Runtime: manifest.Runtime{Backend: "firecracker"}, Resources: []manifest.Resource{{Name: "root", Role: "rootfs", Path: "rootfs.ext4", Digest: digest, Size: int64(len(body))}}}
 	var out bytes.Buffer
 	tw := tar.NewWriter(&out)
 	mb, _ := json.Marshal(m)

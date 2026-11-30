@@ -57,6 +57,22 @@ func (s *Server) ProcessReplication(ctx context.Context) error {
 	}
 	jobCtx, cancel := context.WithTimeout(ctx, 30*time.Minute)
 	defer cancel()
+	go func() {
+		ticker := time.NewTicker(time.Second)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-jobCtx.Done():
+				return
+			case <-ticker.C:
+				var running bool
+				if err := s.cfg.Database.Pool.QueryRow(jobCtx, `SELECT status='running' AND attempts=$2 FROM replication_jobs WHERE job_id=$1`, id, attempt).Scan(&running); err != nil || !running {
+					cancel()
+					return
+				}
+			}
+		}
+	}()
 	bytesDone, copyErr := s.replicate(jobCtx, ns, name, version, target)
 	status, msg := "complete", ""
 	if copyErr != nil {

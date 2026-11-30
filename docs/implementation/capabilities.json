@@ -1,0 +1,125 @@
+{
+  "schema_version": "1.0",
+  "recorded_at": "2026-11-30",
+  "release": "0.1.0-preview.1",
+  "status": "SOFTWARE_PREVIEW",
+  "vm_execution_verified": false,
+  "features": {
+    "registry_api": {
+      "status": "TESTED",
+      "evidence": "real PostgreSQL and filesystem; signed lifecycle, isolation, immutable/tombstoned versions"
+    },
+    "metadata_migrations": {
+      "status": "TESTED",
+      "evidence": "four sequential checksummed migrations, clean and idempotent startup"
+    },
+    "filesystem_cas": {
+      "status": "TESTED",
+      "evidence": "streaming, atomic linking, dedup verification, safe GC and crash-tail recovery"
+    },
+    "users_namespaces_roles_tokens": {
+      "status": "TESTED",
+      "evidence": "bcrypt login, scopes, roles, expiry, revocation and host credentials"
+    },
+    "bundles_and_cli": {
+      "status": "TESTED",
+      "evidence": "regular-file USTAR, bounded gzip, hashes, source no-follow, safe extraction and CLI E2E"
+    },
+    "python_sdk": {
+      "status": "TESTED",
+      "evidence": "installable stdlib SDK, unit and live-service streaming/resumption"
+    },
+    "web_dashboard": {
+      "status": "TESTED",
+      "evidence": "TypeScript build and real-service Chromium desktop/mobile test"
+    },
+    "ed25519_dsse_trust": {
+      "status": "TESTED",
+      "evidence": "canonical signed manifests, namespace trust and key revocation"
+    },
+    "signed_provenance": {
+      "status": "TESTED",
+      "evidence": "in-toto v1 subjects bound to manifest digest, DSSE verification"
+    },
+    "compatibility_engine": {
+      "status": "TESTED",
+      "evidence": "backend/architecture/CPU/version metadata rules; not restore qualification"
+    },
+    "linux_host_agent": {
+      "status": "TESTED",
+      "evidence": "observed Linux profiles, real file distribution, no automatic execution"
+    },
+    "simulated_hosts": {
+      "status": "SIMULATED",
+      "evidence": "two independent agent processes; real byte transfer with simulated host capabilities"
+    },
+    "host_cache": {
+      "status": "TESTED",
+      "evidence": "persistent verified CAS, LRU, quota, resume, restart reuse, corruption recovery and exclusive locking"
+    },
+    "durable_jobs": {
+      "status": "TESTED",
+      "evidence": "prioritized host leases, renewal, cancellation, persistent replication state and bounded retries"
+    },
+    "local_replication": {
+      "status": "TESTED",
+      "evidence": "complete object copies with read-back and immutable manifest receipt"
+    },
+    "s3_compatible_replication": {
+      "status": "TESTED",
+      "evidence": "32 MiB+ multipart and end-to-end replication against local Moto protocol service; no production S3 claim"
+    },
+    "quarantine_scanner_boundary": {
+      "status": "IMPLEMENTED",
+      "evidence": "private rejection records and scanner interface; no malware engine bundled"
+    },
+    "retention_gc_recovery": {
+      "status": "TESTED",
+      "evidence": "dry-run/apply, tagged-version protection, live-reference locking and diagnostics"
+    },
+    "metrics_audit": {
+      "status": "TESTED",
+      "evidence": "authenticated Prometheus endpoint, scoped audit and host source labels"
+    },
+    "firecracker_socket_adapter": {
+      "status": "TESTED",
+      "evidence": "Unix HTTP protocol integration against a test socket; not VM execution"
+    },
+    "firecracker_snapshot_restore": {
+      "status": "BLOCKED_INFRASTRUCTURE",
+      "evidence": "requires accessible KVM, Firecracker binary and prepared kernel/rootfs echo fixture"
+    },
+    "cross_host_restore": {
+      "status": "BLOCKED_INFRASTRUCTURE",
+      "evidence": "requires two independently qualified compatible physical hosts"
+    },
+    "docker_compose_launch": {
+      "status": "BLOCKED_INFRASTRUCTURE",
+      "evidence": "Docker Engine is absent locally; CI container launch gate is configured"
+    },
+    "systemd_service": {
+      "status": "IMPLEMENTED",
+      "evidence": "restricted unit and environment examples; not installed as a system service"
+    },
+    "cloud_hypervisor_qemu_restore": {
+      "status": "NOT_IMPLEMENTED",
+      "evidence": "metadata extension interfaces only; formats are not interchangeable"
+    },
+    "external_kms_provider": {
+      "status": "NOT_IMPLEMENTED",
+      "evidence": "local signer works; external signer interface provided, no cloud provider configured"
+    },
+    "bundle_encryption": {
+      "status": "NOT_IMPLEMENTED",
+      "evidence": "use encrypted storage/backups and external transport envelopes"
+    },
+    "malware_engine": {
+      "status": "NOT_IMPLEMENTED",
+      "evidence": "injectable scanner contract only"
+    },
+    "release_signing": {
+      "status": "BLOCKED_INFRASTRUCTURE",
+      "evidence": "no production signing identity supplied; SHA256SUMS are provided"
+    }
+  }
+}

@@ -485,6 +485,19 @@ func Ingest(ctx context.Context, src io.Reader, store storage.Store, maxTotal in
 			}
 		}
 	}
+	// Read bounded zero padding to EOF so gzip trailers/checksums are validated.
+	padding, err := io.ReadAll(io.LimitReader(input, (1<<20)+1))
+	if err != nil {
+		return result, fmt.Errorf("bundle trailer: %w", err)
+	}
+	if len(padding) > 1<<20 {
+		return result, errors.New("excessive archive padding")
+	}
+	for _, b := range padding {
+		if b != 0 {
+			return result, errors.New("unexpected data after archive end")
+		}
+	}
 	for _, resource := range m.Resources {
 		if !seen[resource.Path] {
 			return result, fmt.Errorf("bundle is missing resource %q", resource.Path)

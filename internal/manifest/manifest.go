@@ -19,6 +19,7 @@ import (
 var (
 	namespacePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,62}$`)
 	namePattern      = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,127}$`)
+	versionPattern   = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$`)
 	digestPattern    = regexp.MustCompile(`^sha256:[a-f0-9]{64}$`)
 )
 
@@ -125,7 +126,7 @@ func (m Manifest) Validate() error {
 	if !namePattern.MatchString(m.Artifact.Name) {
 		return errors.New("artifact.name is invalid")
 	}
-	if !regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$`).MatchString(m.Artifact.Version) {
+	if !versionPattern.MatchString(m.Artifact.Version) {
 		return errors.New("artifact.version is required and limited to 128 bytes")
 	}
 	switch m.Artifact.Type {
@@ -152,6 +153,22 @@ func (m Manifest) Validate() error {
 	if len(m.Resources) == 0 || len(m.Resources) > 256 {
 		return errors.New("resources must contain 1..256 entries")
 	}
+	if len(m.Artifact.Description) > 4096 || len(m.Artifact.Publisher) > 256 || len(m.Artifact.Labels) > 128 || len(m.Artifact.Annotations) > 128 || len(m.Runtime.VMMVersion) > 128 || len(m.Runtime.SnapshotVersion) > 128 {
+		return errors.New("manifest metadata exceeds limits")
+	}
+	for _, v := range m.Artifact.Labels {
+		if len(v) > 1024 {
+			return errors.New("label value exceeds limit")
+		}
+	}
+	for _, v := range m.Artifact.Annotations {
+		if len(v) > 4096 {
+			return errors.New("annotation value exceeds limit")
+		}
+	}
+	if m.Platform.Kernel != nil && len(m.Platform.Kernel.Cmdline) > 4096 {
+		return errors.New("kernel command line exceeds limit")
+	}
 	seenNames, seenPaths := map[string]bool{}, map[string]bool{}
 	for i, r := range m.Resources {
 		prefix := fmt.Sprintf("resources[%d]", i)
@@ -162,8 +179,13 @@ func (m Manifest) Validate() error {
 		if !safePath(r.Path) || seenPaths[r.Path] {
 			return fmt.Errorf("%s.path is unsafe or duplicated", prefix)
 		}
-		if r.Path == "manifest.json" || r.Path == "signature.dsse.json" {
+		if r.Path == "manifest.json" || r.Path == "signature.dsse.json" || strings.HasPrefix(r.Path, "manifest.json/") || strings.HasPrefix(r.Path, "signature.dsse.json/") {
 			return fmt.Errorf("%s.path is reserved by the bundle format", prefix)
+		}
+		for existing := range seenPaths {
+			if strings.HasPrefix(existing, r.Path+"/") || strings.HasPrefix(r.Path, existing+"/") {
+				return errors.New("resource paths overlap as file and directory")
+			}
 		}
 		seenPaths[r.Path] = true
 		switch r.Role {
@@ -194,6 +216,32 @@ func (m Manifest) Validate() error {
 				return fmt.Errorf("%s diff snapshot must identify its base digest", prefix)
 			}
 		}
+	}
+	for _, r := range m.Resources {
+		if r.Snapshot != nil && r.Snapshot.Kind == "diff" {
+			found := false
+			for _, base := range m.Resources {
+				if base.Digest == r.Snapshot.BaseDigest && base.Digest != r.Digest {
+					found = true
+				}
+			}
+			if !found {
+				return errors.New("diff memory bundle must include its base object as an explicit resource")
+			}
+		}
+	}
+	roles := map[string]bool{}
+	for _, r := range m.Resources {
+		roles[r.Role] = true
+	}
+	if m.Artifact.Type == "kernel" && !roles["kernel"] {
+		return errors.New("kernel artifact requires a kernel resource")
+	}
+	if (m.Artifact.Type == "rootfs" || m.Artifact.Type == "microvm-image") && !roles["rootfs"] && !roles["disk"] {
+		return errors.New("image artifact requires a rootfs or disk resource")
+	}
+	if m.Artifact.Type == "microvm-image" && !roles["kernel"] {
+		return errors.New("bootable image bundle requires a kernel resource")
 	}
 	if m.Artifact.Type == "snapshot" {
 		roles := map[string]bool{}

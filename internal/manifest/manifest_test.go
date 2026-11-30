@@ -6,12 +6,12 @@ import (
 )
 
 func validManifest() Manifest {
-	return Manifest{SchemaVersion: "1.0", Artifact: Artifact{Namespace: "team", Name: "runtime", Version: "1.0.0", Type: "microvm-image"}, Platform: Platform{Architecture: "x86_64", OS: "linux"}, Runtime: Runtime{Backend: "firecracker"}, Resources: []Resource{{Name: "root", Role: "rootfs", Path: "rootfs.ext4", Digest: "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", Size: 12}}}
+	return Manifest{SchemaVersion: "1.0", Artifact: Artifact{Namespace: "team", Name: "runtime", Version: "1.0.0", Type: "rootfs"}, Platform: Platform{Architecture: "x86_64", OS: "linux"}, Runtime: Runtime{Backend: "firecracker"}, Resources: []Resource{{Name: "root", Role: "rootfs", Path: "rootfs.ext4", Digest: "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", Size: 12}}}
 }
 
 func TestParseAndCanonicalize(t *testing.T) {
 	m := validManifest()
-	data := `{"schema_version":"1.0","artifact":{"namespace":"team","name":"runtime","version":"1.0.0","type":"microvm-image"},"platform":{"architecture":"x86_64","os":"linux"},"runtime":{"backend":"firecracker"},"resources":[{"name":"root","role":"rootfs","path":"rootfs.ext4","digest":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","size":12}]}`
+	data := `{"schema_version":"1.0","artifact":{"namespace":"team","name":"runtime","version":"1.0.0","type":"rootfs"},"platform":{"architecture":"x86_64","os":"linux"},"runtime":{"backend":"firecracker"},"resources":[{"name":"root","role":"rootfs","path":"rootfs.ext4","digest":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","size":12}]}`
 	parsed, err := Parse([]byte(data))
 	if err != nil {
 		t.Fatal(err)
@@ -62,8 +62,10 @@ func TestRejectsMalformedAndUnsafeManifest(t *testing.T) {
 
 func TestDiffNeedsBaseAndCannotBeFull(t *testing.T) {
 	m := validManifest()
+	m.Artifact.Type = "runtime-package"
 	m.Resources[0].Role = "snapshot-memory"
 	m.Resources[0].Snapshot = &Snapshot{Kind: "diff", BaseDigest: "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", Sequence: 1}
+	m.Resources = append(m.Resources, Resource{Name: "base", Role: "snapshot-memory", Path: "base.mem", Digest: "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", Size: 12, Snapshot: &Snapshot{Kind: "full"}})
 	if err := m.Validate(); err != nil {
 		t.Fatal(err)
 	}

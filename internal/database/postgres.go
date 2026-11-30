@@ -108,6 +108,9 @@ func (db *DB) EnsureBootstrapToken(ctx context.Context, token string) error {
 	if token == "" {
 		return nil
 	}
+	if len(token) < 32 {
+		return fmt.Errorf("bootstrap token must contain at least 32 characters")
+	}
 	_, err := db.Pool.Exec(ctx, `INSERT INTO api_tokens(token_hash,subject,namespace,role) VALUES($1,'bootstrap','local','owner') ON CONFLICT(token_hash) DO NOTHING`, TokenHash(token))
 	return err
 }

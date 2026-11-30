@@ -2,6 +2,7 @@
 """Independent server/agent processes, real PostgreSQL, real files, no KVM."""
 from __future__ import annotations
 import hashlib
+import platform
 import json
 import os
 from pathlib import Path
@@ -13,6 +14,7 @@ import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
+BIN = Path(os.getenv("MVR_BIN_DIR", str(ROOT / "bin")))
 sys.path.insert(0, str(ROOT / "sdk/python"))
 from microvm_registry import APIError, Registry
 
@@ -33,12 +35,13 @@ def main() -> None:
                "MVR_BOOTSTRAP_TOKEN": token, "MVR_STORAGE_DIR": str(work / "store"),
                "MVR_LISTEN_ADDR": f"127.0.0.1:{port}", "MVR_REPLICATION_TARGETS": json.dumps(targets),
                "MVR_URL": url, "MVR_TOKEN": token, "XDG_CONFIG_HOME": str(work / "config"),
-               "MVR_WEB_DIR": str(ROOT / "web/dist")}
+               "MVR_WEB_DIR": os.getenv("MVR_E2E_WEB_DIR", str(ROOT / "web/dist"))}
         server_log = (work / "server.log").open("w")
-        server = subprocess.Popen([ROOT / "bin/server"], env=env, stdout=server_log, stderr=subprocess.STDOUT)
+        server = subprocess.Popen([BIN / "server"], env=env, stdout=server_log, stderr=subprocess.STDOUT)
         client = Registry(url, token, timeout=20)
+        timings = {}
         def cli(*args: str) -> str:
-            result = subprocess.run([ROOT / "bin/microvm-registry", *args], env=env,
+            result = subprocess.run([BIN / "microvm-registry", *args], env=env,
                                     text=True, capture_output=True, check=False)
             if result.returncode:
                 raise AssertionError(f"CLI {args}: {result.stderr}\n{result.stdout}")
@@ -84,7 +87,9 @@ def main() -> None:
             with client._open("PATCH", "/api/v1/uploads/" + session["id"], chunk,
                               {"Upload-Offset": "0", "X-Chunk-SHA256": hashlib.sha256(chunk).hexdigest()}) as response:
                 assert json.load(response)["offset"] == len(chunk)
+            start = time.perf_counter()
             client.upload(signed, upload_id=session["id"], chunk_size=1 << 20)
+            timings["resumed_upload_seconds"] = time.perf_counter() - start
             cli("push", str(signed))  # immutable retry is idempotent
             detail = json.loads(cli("artifact", "inspect", "e2e-guest:1.0.0"))
             assert detail["signature_verified"]
@@ -94,7 +99,9 @@ def main() -> None:
             resource = detail["resources"][0]
             partial = work / "download.ext4.part"; partial.write_bytes(content[:1024])
             # For a valid resumable prefix use the actual source bytes.
+            start = time.perf_counter()
             client.download_object(resource["digest"], work / "download.ext4", resource["size"])
+            timings["range_download_seconds"] = time.perf_counter() - start
             assert hashlib.sha256((work / "download.ext4").read_bytes()).hexdigest() == original_digest
             pulled = work / "pulled.mvar"; cli("pull", "e2e-guest:1.0.0", "-o", str(pulled))
             cli("verify", str(pulled), "--trusted-key", str(public_path))
@@ -110,7 +117,7 @@ def main() -> None:
                 agent_env = {**env, "MVR_TOKEN": host["token"]}
                 for attempt in (1, 2):
                     transfer = client.prefetch("e2e-guest:1.0.0", host_id)
-                    process = subprocess.run([ROOT / "bin/host-agent", "--once", "--url", url,
+                    process = subprocess.run([BIN / "host-agent", "--once", "--url", url,
                                               "--profile", str(profile_path), "--cache", str(work / host_id)],
                                              env=agent_env, text=True, capture_output=True)
                     assert process.returncode == 0, process.stderr + process.stdout
@@ -118,6 +125,12 @@ def main() -> None:
                 cache = client.request("GET", "/cache/" + host_id)["items"][0]
                 assert cache["cache"]["hits"] >= 1, cache
                 assert cache["source"] == "simulated"
+            # Observe the current Linux host without claiming KVM or VM execution.
+            observed_id = "e2e-observed-linux"
+            observed = client.register_host(observed_id, "Observed Linux report", {"architecture": "aarch64" if platform.machine() == "aarch64" else "x86_64", "backends": [{"name": "generic"}]}, simulated=False)
+            observed_job = client.prefetch("e2e-guest:1.0.0", observed_id)
+            subprocess.run([BIN / "host-agent", "--once", "--url", url, "--id", observed_id, "--cache", str(work / observed_id)], env={**env, "MVR_TOKEN": observed["token"]}, check=True, stdout=subprocess.DEVNULL)
+            assert client.transfers(observed_job["id"])["items"][0]["status"] == "complete"
             for target in targets:
                 job = client.replicate("e2e-guest:1.0.0", target)
                 assert wait_job(job["id"])["bytes_done"] == resource["size"]
@@ -144,9 +157,10 @@ def main() -> None:
             assert preview["objects"] >= 1 and obj.exists()
             result = owner.request("POST", "/gc", {"dry_run": False})
             assert result["objects"] >= 1 and not obj.exists()
-            print(json.dumps({"status": "TESTED", "database": "PostgreSQL", "host_processes": 2,
+            print(json.dumps({"status": "TESTED", "database": "PostgreSQL", "host_processes": 3, "simulated_hosts": 2, "observed_linux_hosts": 1,
                               "host_source": "simulated", "vm_execution_verified": False,
-                              "artifact_bytes": resource["size"], "replication_targets": list(targets),
+                              "artifact_bytes": resource["size"], "timings": timings,
+                              "server_peak_rss_kib": next((int(line.split()[1]) for line in Path(f"/proc/{server.pid}/status").read_text().splitlines() if line.startswith("VmHWM:")), None), "replication_targets": list(targets),
                               "checks": ["pack", "gzip", "sign", "resume-upload", "publish", "immutability",
                                          "inspect", "signature", "compatibility", "pull", "range-resume",
                                          "unpack", "host-distribution", "persistent-cache-hit", "replication",
