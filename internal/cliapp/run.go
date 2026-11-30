@@ -47,9 +47,9 @@ func Run(args []string) error {
 		return pack(args[1:])
 	case "unpack":
 		return unpack(args[1:])
-	case "validate":
+	case "validate", "inspect":
 		return validate(args[1:])
-	case "push":
+	case "push", "publish":
 		return push(args[1:])
 	case "pull":
 		return pull(args[1:])
@@ -67,8 +67,23 @@ func Run(args []string) error {
 		return host(args[1:])
 	case "compatibility":
 		return compat(args[1:])
-	case "cache", "replication":
+	case "replication", "transfers":
+		return jobCommand(args[0], args[1:])
+	case "transfer":
+		return jobCommand("transfers", args[1:])
+	case "cache":
+		if len(args) == 3 && args[1] == "prune" {
+			return callRemote("DELETE", "/api/v1/cache/"+args[2], nil)
+		}
 		return remoteJSON(args[0], args[1:])
+	case "doctor":
+		return callRemote("GET", "/api/v1/diagnostics", nil)
+	case "recover":
+		return callRemote("POST", "/api/v1/recover", nil)
+	case "capabilities":
+		return callRemote("GET", "/api/v1/capabilities.json", nil)
+	case "api":
+		return apiCommand(args[1:])
 	default:
 		return fmt.Errorf("unknown command %q (run microvm-registry help)", args[0])
 	}
@@ -88,7 +103,13 @@ Usage:
   microvm-registry verify <bundle.mvar> [--trusted-key public-key.json]
   microvm-registry keygen [-o private-key.json]
   microvm-registry sign <bundle.mvar> --key private-key.json [-o signed.mvar]
+  microvm-registry artifact create DIRECTORY --name NAME
   microvm-registry artifact list | inspect <name:version> | delete <name:version>
+  microvm-registry artifact tag <name:version> TAG | versions NAME
+  microvm-registry transfer create <name:version> --host ID | list | inspect ID
+  microvm-registry replication create <name:version> --target ID | list | inspect ID
+  microvm-registry cache list | inspect HOST | prune HOST
+  microvm-registry api METHOD /api/v1/path [JSON]
   microvm-registry signature inspect <bundle.mvar>
   microvm-registry host list | register --profile profile.json [--simulated]
   microvm-registry compatibility check <name:version> --host <host-id>
@@ -196,7 +217,7 @@ func login(args []string) error {
 	c := client.New(cfg.URL, cfg.Token)
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	resp, err := c.DoJSON(ctx, http.MethodGet, "/ready", nil)
+	resp, err := c.DoJSON(ctx, http.MethodGet, "/api/v1/me", nil)
 	if err != nil {
 		return err
 	}
@@ -223,19 +244,11 @@ func status(args []string) error {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	ready, err := c.DoJSON(ctx, http.MethodGet, "/ready", nil)
+	data, err := c.DoJSON(ctx, http.MethodGet, "/api/v1/status", nil)
 	if err != nil {
 		return err
 	}
-	data, err := c.ListArtifacts(ctx, 1, 0)
-	if err != nil {
-		return err
-	}
-	var page struct {
-		Items []json.RawMessage `json:"items"`
-	}
-	_ = json.Unmarshal(data, &page)
-	return printJSON(map[string]any{"ready": json.RawMessage(ready), "artifact_page": json.RawMessage(data), "configured_url": c.BaseURL, "authenticated": c.Token != "", "note": "storage totals are reported by the registry API when available"})
+	return printJSON(data)
 }
 
 func pack(args []string) error {
@@ -329,29 +342,35 @@ func unpack(args []string) error {
 }
 
 func push(args []string) error {
-	if len(args) != 1 {
-		return errors.New("usage: push <bundle.mvar>")
+	fs := flag.NewFlagSet("push", flag.ContinueOnError)
+	resume := fs.String("resume", "", "resume upload session ID")
+	if err := fs.Parse(moveFlagsBeforeArgs(args, "--resume")); err != nil {
+		return err
 	}
-	f, err := os.Open(args[0])
+	if fs.NArg() != 1 {
+		return errors.New("usage: push BUNDLE [--resume UPLOAD_ID]")
+	}
+	f, err := os.Open(fs.Arg(0))
 	if err != nil {
 		return err
 	}
 	defer f.Close()
-	st, err := f.Stat()
-	if err != nil {
-		return err
-	}
 	c, _, err := clientFor()
 	if err != nil {
 		return err
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 24*time.Hour)
 	defer cancel()
-	result, err := c.Push(ctx, f, st.Size())
+	raw, err := c.PushResumable(ctx, f, *resume, func(id string, done, total int64) {
+		width := 24
+		filled := int(done * int64(width) / max(total, 1))
+		fmt.Fprintf(os.Stderr, "\r[%s%s] %d/%d bytes (session %s)", strings.Repeat("=", filled), strings.Repeat(" ", width-filled), done, total, id)
+	})
+	fmt.Fprintln(os.Stderr)
 	if err != nil {
 		return err
 	}
-	return printJSON(result)
+	return printJSON(raw)
 }
 
 func pull(args []string) error {
@@ -373,7 +392,12 @@ func pull(args []string) error {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 24*time.Hour)
 	defer cancel()
-	raw, err := c.GetArtifact(ctx, "local", name, version)
+	ns := namespace(c)
+	if strings.Contains(name, "/") {
+		parts := strings.SplitN(name, "/", 2)
+		ns, name = parts[0], parts[1]
+	}
+	raw, err := c.GetArtifact(ctx, ns, name, version)
 	if err != nil {
 		return err
 	}
@@ -385,6 +409,9 @@ func pull(args []string) error {
 	}
 	if err := json.Unmarshal(raw, &detail); err != nil {
 		return err
+	}
+	if err := detail.Manifest.Validate(); err != nil {
+		return fmt.Errorf("registry manifest: %w", err)
 	}
 	if detail.Manifest.Artifact.Name == "" {
 		return errors.New("registry returned no artifact manifest")
@@ -458,6 +485,23 @@ func verify(args []string) error {
 	}
 	if fs.NArg() != 1 {
 		return errors.New("usage: verify <bundle.mvar> [--trusted-key public-key.json]")
+	}
+	if strings.Contains(fs.Arg(0), ":") {
+		c, _, err := clientFor()
+		if err != nil {
+			return err
+		}
+		ns, name, v, err := artifactRef(c, fs.Arg(0))
+		if err != nil {
+			return err
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), time.Hour)
+		defer cancel()
+		data, err := c.DoJSON(ctx, "POST", "/api/v1/artifacts/"+ns+"/"+name+"/"+v+"/verify", nil)
+		if err != nil {
+			return err
+		}
+		return printJSON(data)
 	}
 	f, err := os.Open(fs.Arg(0))
 	if err != nil {
@@ -565,6 +609,30 @@ func artifact(args []string) error {
 		return errors.New("usage: artifact list|inspect|delete")
 	}
 	switch args[0] {
+	case "create":
+		return createArtifact(args[1:])
+	case "tag":
+		if len(args) != 3 {
+			return errors.New("usage: artifact tag [namespace/]name:version TAG")
+		}
+		c, _, err := clientFor()
+		if err != nil {
+			return err
+		}
+		ns, name, v, err := artifactRef(c, args[1])
+		if err != nil {
+			return err
+		}
+		return callRemote("PUT", "/api/v1/artifacts/"+ns+"/"+name+"/"+v+"/tags/"+args[2], nil)
+	case "versions":
+		if len(args) != 2 {
+			return errors.New("usage: artifact versions NAME")
+		}
+		c, _, err := clientFor()
+		if err != nil {
+			return err
+		}
+		return callRemote("GET", "/api/v1/artifacts/"+namespace(c)+"/"+args[1]+"/versions", nil)
 	case "list":
 		c, _, err := clientFor()
 		if err != nil {
@@ -591,7 +659,12 @@ func artifact(args []string) error {
 		}
 		ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 		defer cancel()
-		data, err := c.GetArtifact(ctx, "local", name, version)
+		ns := namespace(c)
+		if strings.Contains(name, "/") {
+			parts := strings.SplitN(name, "/", 2)
+			ns, name = parts[0], parts[1]
+		}
+		data, err := c.GetArtifact(ctx, ns, name, version)
 		if err != nil {
 			return err
 		}
@@ -610,7 +683,7 @@ func artifact(args []string) error {
 		}
 		ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 		defer cancel()
-		data, err := c.DoJSON(ctx, http.MethodDelete, "/api/v1/artifacts/local/"+name+"/"+version, nil)
+		data, err := c.DoJSON(ctx, http.MethodDelete, "/api/v1/artifacts/"+namespace(c)+"/"+name+"/"+version, nil)
 		if err != nil {
 			return err
 		}
@@ -664,6 +737,11 @@ func host(args []string) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	switch args[0] {
+	case "inspect":
+		if len(args) != 2 {
+			return errors.New("host ID required")
+		}
+		return callRemote("GET", "/api/v1/hosts/"+args[1], nil)
 	case "list":
 		data, err := c.DoJSON(ctx, http.MethodGet, "/api/v1/hosts", nil)
 		if err != nil {

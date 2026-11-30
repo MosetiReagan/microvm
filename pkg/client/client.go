@@ -40,7 +40,7 @@ func (c *Client) request(ctx context.Context, method, path string, body io.Reade
 		req.Header.Set("Authorization", "Bearer "+c.Token)
 	}
 	if body != nil && method != http.MethodGet {
-		req.Header.Set("Content-Type", "application/x-tar")
+		req.Header.Set("Content-Type", "application/json")
 	}
 	resp, err := c.HTTP.Do(req)
 	if err != nil {
