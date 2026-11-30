@@ -1,0 +1,228 @@
+package manifest
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"path"
+	"regexp"
+	"strings"
+	"time"
+
+	"github.com/cyberphone/json-canonicalization/go/src/webpki.org/jsoncanonicalizer"
+)
+
+var (
+	namespacePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,62}$`)
+	namePattern      = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,127}$`)
+	digestPattern    = regexp.MustCompile(`^sha256:[a-f0-9]{64}$`)
+)
+
+const MaxManifestBytes = 1 << 20
+
+type Manifest struct {
+	SchemaVersion string         `json:"schema_version"`
+	Artifact      Artifact       `json:"artifact"`
+	Platform      Platform       `json:"platform"`
+	Runtime       Runtime        `json:"runtime"`
+	Resources     []Resource     `json:"resources"`
+	Dependencies  []string       `json:"dependencies,omitempty"`
+	Provenance    map[string]any `json:"provenance,omitempty"`
+}
+
+type Artifact struct {
+	Namespace   string            `json:"namespace"`
+	Name        string            `json:"name"`
+	Version     string            `json:"version"`
+	Type        string            `json:"type"`
+	Description string            `json:"description,omitempty"`
+	CreatedAt   string            `json:"created_at,omitempty"`
+	Publisher   string            `json:"publisher,omitempty"`
+	Labels      map[string]string `json:"labels,omitempty"`
+	Annotations map[string]string `json:"annotations,omitempty"`
+}
+
+type Platform struct {
+	Architecture string  `json:"architecture"`
+	OS           string  `json:"os"`
+	Kernel       *Kernel `json:"kernel,omitempty"`
+}
+
+type Kernel struct {
+	Version string `json:"version,omitempty"`
+	Cmdline string `json:"cmdline,omitempty"`
+}
+
+type Runtime struct {
+	Backend         string         `json:"backend"`
+	VMMVersion      string         `json:"vmm_version,omitempty"`
+	SnapshotVersion string         `json:"snapshot_version,omitempty"`
+	CPU             *CPU           `json:"cpu,omitempty"`
+	Machine         map[string]any `json:"machine,omitempty"`
+}
+
+type CPU struct {
+	Vendor   string   `json:"vendor,omitempty"`
+	Model    string   `json:"model,omitempty"`
+	Features []string `json:"features,omitempty"`
+}
+
+type Snapshot struct {
+	Kind       string `json:"kind,omitempty"`
+	BaseDigest string `json:"base_digest,omitempty"`
+	Sequence   uint64 `json:"sequence,omitempty"`
+}
+
+type Resource struct {
+	Name        string    `json:"name"`
+	Role        string    `json:"role"`
+	Path        string    `json:"path"`
+	Digest      string    `json:"digest"`
+	Size        int64     `json:"size"`
+	Compression string    `json:"compression,omitempty"`
+	Snapshot    *Snapshot `json:"snapshot,omitempty"`
+}
+
+func Parse(data []byte) (Manifest, error) {
+	var m Manifest
+	if len(data) == 0 || len(data) > MaxManifestBytes {
+		return m, fmt.Errorf("manifest size must be between 1 and %d bytes", MaxManifestBytes)
+	}
+	dec := json.NewDecoder(bytes.NewReader(data))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&m); err != nil {
+		return m, fmt.Errorf("decode manifest: %w", err)
+	}
+	if err := ensureEOF(dec); err != nil {
+		return m, err
+	}
+	return m, m.Validate()
+}
+
+func ensureEOF(dec *json.Decoder) error {
+	var extra any
+	err := dec.Decode(&extra)
+	if !errors.Is(err, io.EOF) {
+		if err == nil {
+			return errors.New("manifest contains multiple JSON values")
+		}
+		return fmt.Errorf("manifest trailing data: %w", err)
+	}
+	return nil
+}
+
+func (m Manifest) Validate() error {
+	if m.SchemaVersion != "1.0" {
+		return fmt.Errorf("unsupported schema_version %q", m.SchemaVersion)
+	}
+	if !namespacePattern.MatchString(m.Artifact.Namespace) {
+		return errors.New("artifact.namespace is invalid")
+	}
+	if !namePattern.MatchString(m.Artifact.Name) {
+		return errors.New("artifact.name is invalid")
+	}
+	if m.Artifact.Version == "" || len(m.Artifact.Version) > 128 {
+		return errors.New("artifact.version is required and limited to 128 bytes")
+	}
+	switch m.Artifact.Type {
+	case "microvm-image", "rootfs", "kernel", "snapshot", "runtime-package":
+	default:
+		return fmt.Errorf("unsupported artifact.type %q", m.Artifact.Type)
+	}
+	if m.Artifact.CreatedAt != "" {
+		if _, err := time.Parse(time.RFC3339, m.Artifact.CreatedAt); err != nil {
+			return fmt.Errorf("artifact.created_at must be RFC3339: %w", err)
+		}
+	}
+	if m.Platform.Architecture != "x86_64" && m.Platform.Architecture != "aarch64" {
+		return errors.New("platform.architecture must be x86_64 or aarch64")
+	}
+	if m.Platform.OS == "" || len(m.Platform.OS) > 64 {
+		return errors.New("platform.os is required")
+	}
+	switch m.Runtime.Backend {
+	case "firecracker", "cloud-hypervisor", "qemu", "generic":
+	default:
+		return fmt.Errorf("unsupported runtime.backend %q", m.Runtime.Backend)
+	}
+	if len(m.Resources) == 0 || len(m.Resources) > 256 {
+		return errors.New("resources must contain 1..256 entries")
+	}
+	seenNames, seenPaths := map[string]bool{}, map[string]bool{}
+	for i, r := range m.Resources {
+		prefix := fmt.Sprintf("resources[%d]", i)
+		if r.Name == "" || len(r.Name) > 128 || seenNames[r.Name] {
+			return fmt.Errorf("%s.name is empty, too long, or duplicated", prefix)
+		}
+		seenNames[r.Name] = true
+		if !safePath(r.Path) || seenPaths[r.Path] {
+			return fmt.Errorf("%s.path is unsafe or duplicated", prefix)
+		}
+		if r.Path == "manifest.json" || r.Path == "signature.dsse.json" {
+			return fmt.Errorf("%s.path is reserved by the bundle format", prefix)
+		}
+		seenPaths[r.Path] = true
+		switch r.Role {
+		case "kernel", "rootfs", "disk", "snapshot-memory", "snapshot-state", "runtime-config", "other":
+		default:
+			return fmt.Errorf("%s.role is unsupported", prefix)
+		}
+		if !digestPattern.MatchString(r.Digest) {
+			return fmt.Errorf("%s.digest must be a sha256 digest", prefix)
+		}
+		if r.Size < 0 {
+			return fmt.Errorf("%s.size cannot be negative", prefix)
+		}
+		if r.Compression != "" && r.Compression != "none" {
+			return fmt.Errorf("%s.compression must be none in schema v1", prefix)
+		}
+		if r.Snapshot != nil {
+			if r.Role != "snapshot-memory" {
+				return fmt.Errorf("%s.snapshot metadata requires snapshot-memory role", prefix)
+			}
+			if r.Snapshot.Kind != "full" && r.Snapshot.Kind != "diff" {
+				return fmt.Errorf("%s.snapshot.kind must be full or diff", prefix)
+			}
+			if r.Snapshot.Kind == "full" && r.Snapshot.BaseDigest != "" {
+				return fmt.Errorf("%s full snapshot must not declare a base", prefix)
+			}
+			if r.Snapshot.Kind == "diff" && !digestPattern.MatchString(r.Snapshot.BaseDigest) {
+				return fmt.Errorf("%s diff snapshot must identify its base digest", prefix)
+			}
+		}
+	}
+	return nil
+}
+
+func safePath(s string) bool {
+	if s == "" || len(s) > 512 || strings.ContainsRune(s, '\\') || strings.HasPrefix(s, "/") {
+		return false
+	}
+	clean := path.Clean(s)
+	if clean != s || clean == "." || strings.HasPrefix(clean, "../") {
+		return false
+	}
+	for _, part := range strings.Split(s, "/") {
+		if part == "" || part == "." || part == ".." {
+			return false
+		}
+	}
+	return true
+}
+
+func DigestBytes(data []byte) string {
+	sum := sha256.Sum256(data)
+	return "sha256:" + hex.EncodeToString(sum[:])
+}
+
+func (m Manifest) CanonicalJSON() ([]byte, error) {
+	data, err := json.Marshal(m)
+	if err != nil {
+		return nil, err
+	}
+	return jsoncanonicalizer.Transform(data)
+}
