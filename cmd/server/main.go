@@ -58,8 +58,19 @@ func main() {
 		os.Exit(2)
 	}
 	requireSignatures := strings.EqualFold(os.Getenv("MVR_REQUIRE_SIGNATURES"), "true")
-	handler := api.New(api.Config{Database: db, Storage: store, MaxBundleBytes: maxBytes, RequireSignatures: requireSignatures, TrustedPublishers: trusted, Logger: logger})
+	targets := map[string]string{}
+	if raw := os.Getenv("MVR_REPLICATION_TARGETS"); raw != "" {
+		if err := json.Unmarshal([]byte(raw), &targets); err != nil {
+			logger.Error("invalid replication targets")
+			os.Exit(2)
+		}
+	}
+	handler := api.New(api.Config{Database: db, Storage: store, MaxBundleBytes: maxBytes, RequireSignatures: requireSignatures, TrustedPublishers: trusted, Logger: logger, ReplicationTargets: targets, WebDir: env("MVR_WEB_DIR", "web/dist")})
 	server := &http.Server{Addr: address, Handler: handler.Handler(), ReadHeaderTimeout: 10 * time.Second, IdleTimeout: 2 * time.Minute, MaxHeaderBytes: 1 << 20}
+	workerCtx, workerCancel := context.WithCancel(context.Background())
+	defer workerCancel()
+	workerDone := make(chan struct{})
+	go func() { defer close(workerDone); handler.RunBackground(workerCtx) }()
 	go func() {
 		logger.Info("registry listening", "address", address, "storage", store.Root(), "signature_policy_required", requireSignatures)
 		if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
@@ -70,6 +81,8 @@ func main() {
 	sigCtx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 	<-sigCtx.Done()
+	workerCancel()
+	<-workerDone
 	ctx, shutdown := context.WithTimeout(context.Background(), 30*time.Second)
 	defer shutdown()
 	if err := server.Shutdown(ctx); err != nil {

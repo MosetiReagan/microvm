@@ -15,7 +15,7 @@ import (
 	"github.com/microvm-registry/microvm-registry/internal/database"
 )
 
-type Principal struct{ Subject, Namespace, Role string }
+type Principal struct{ Subject, Namespace, Role, HostID string }
 type contextKey struct{}
 
 func FromContext(ctx context.Context) (Principal, bool) {
@@ -38,7 +38,7 @@ func Middleware(pool *pgxpool.Pool, next http.Handler, public func(*http.Request
 		var p Principal
 		var revoked *time.Time
 		var expires *time.Time
-		err := pool.QueryRow(r.Context(), `SELECT subject,namespace,role,expires_at,revoked_at FROM api_tokens WHERE token_hash=$1`, database.TokenHash(token)).Scan(&p.Subject, &p.Namespace, &p.Role, &expires, &revoked)
+		err := pool.QueryRow(r.Context(), `SELECT subject,namespace,role,COALESCE(host_id,''),expires_at,revoked_at FROM api_tokens WHERE token_hash=$1`, database.TokenHash(token)).Scan(&p.Subject, &p.Namespace, &p.Role, &p.HostID, &expires, &revoked)
 		if err != nil || revoked != nil || expires != nil && time.Now().After(*expires) {
 			writeError(w, http.StatusUnauthorized, "unauthorized")
 			return

@@ -126,6 +126,15 @@ func evaluate(version string, m manifest.Manifest, h HostProfile) Report {
 			}
 		}
 	}
+	if m.Artifact.Type == "snapshot" && m.Runtime.CPU == nil {
+		add("cpu", "insufficient", "snapshot CPU requirements are missing")
+	}
+	if m.Artifact.Type == "snapshot" && (m.Runtime.VMMVersion == "" || m.Runtime.SnapshotVersion == "") {
+		add("runtime", "insufficient", "snapshot VMM or format version is missing")
+	}
+	if m.Runtime.Backend != "firecracker" && m.Runtime.Backend != "generic" {
+		add("backend", "unknown", "backend-specific restore rules are not implemented; only metadata was compared")
+	}
 	if m.Runtime.CPU != nil {
 		r.Checked = append(r.Checked, "cpu_vendor", "cpu_model", "cpu_features")
 		if m.Runtime.CPU.Vendor == "" || h.CPUVendor == "" {

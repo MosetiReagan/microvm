@@ -2,6 +2,8 @@ package packaging
 
 import (
 	"archive/tar"
+	"bufio"
+	"compress/gzip"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -12,6 +14,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"syscall"
 
 	"github.com/microvm-registry/microvm-registry/internal/manifest"
 	"github.com/microvm-registry/microvm-registry/internal/storage"
@@ -162,9 +165,21 @@ func PackDirectory(dir, out string, signature []byte, maxResourceBytes int64) er
 	tmpPath := tmp.Name()
 	defer os.Remove(tmpPath)
 	open := func(name string) (io.ReadCloser, error) { return openRegular(root, name) }
-	if err := WriteSigned(tmp, m, open, signature); err != nil {
+	var output io.Writer = tmp
+	var gz *gzip.Writer
+	if strings.HasSuffix(out, ".gz") {
+		gz = gzip.NewWriter(tmp)
+		output = gz
+	}
+	if err := WriteSigned(output, m, open, signature); err != nil {
 		tmp.Close()
 		return err
+	}
+	if gz != nil {
+		if err := gz.Close(); err != nil {
+			tmp.Close()
+			return err
+		}
 	}
 	if err := tmp.Sync(); err != nil {
 		tmp.Close()
@@ -291,27 +306,32 @@ func writeExtractedBytes(root, rel string, data []byte) error {
 
 func openRegular(root, rel string) (*os.File, error) {
 	if !safeRelative(rel) {
-		return nil, errors.New("unsafe relative path")
+		return nil, errors.New("unsafe resource path")
 	}
-	current := root
+	fd, err := syscall.Open(root, syscall.O_RDONLY|syscall.O_DIRECTORY|syscall.O_NOFOLLOW|syscall.O_CLOEXEC, 0)
+	if err != nil {
+		return nil, err
+	}
 	parts := strings.Split(rel, "/")
 	for i, part := range parts {
-		current = filepath.Join(current, part)
-		st, err := os.Lstat(current)
-		if err != nil {
-			return nil, err
+		flags := syscall.O_RDONLY | syscall.O_NOFOLLOW | syscall.O_CLOEXEC
+		if i < len(parts)-1 {
+			flags |= syscall.O_DIRECTORY
 		}
-		if st.Mode()&os.ModeSymlink != 0 {
-			return nil, errors.New("symbolic links are not allowed")
+		next, e := syscall.Openat(fd, part, flags, 0)
+		syscall.Close(fd)
+		if e != nil {
+			return nil, e
 		}
-		if i < len(parts)-1 && !st.IsDir() {
-			return nil, errors.New("path component is not a directory")
-		}
-		if i == len(parts)-1 && !st.Mode().IsRegular() {
-			return nil, errors.New("resource is not a regular file")
-		}
+		fd = next
 	}
-	return os.Open(current)
+	f := os.NewFile(uintptr(fd), rel)
+	st, err := f.Stat()
+	if err != nil || !st.Mode().IsRegular() {
+		f.Close()
+		return nil, errors.New("resource is not a regular file")
+	}
+	return f, nil
 }
 
 func safeRelative(value string) bool {
@@ -368,7 +388,18 @@ func writeResource(w *tar.Writer, name string, size int64, expectedDigest string
 // publication later fails, written objects are harmless GC-eligible orphans.
 func Ingest(ctx context.Context, src io.Reader, store storage.Store, maxTotal int64) (Bundle, error) {
 	var result Bundle
-	tr := tar.NewReader(src)
+	br := bufio.NewReader(src)
+	prefix, _ := br.Peek(2)
+	var input io.Reader = br
+	if len(prefix) == 2 && prefix[0] == 0x1f && prefix[1] == 0x8b {
+		gz, err := gzip.NewReader(br)
+		if err != nil {
+			return Bundle{}, err
+		}
+		defer gz.Close()
+		input = gz
+	}
+	tr := tar.NewReader(input)
 	first, err := tr.Next()
 	if err != nil {
 		return result, fmt.Errorf("read bundle manifest: %w", err)

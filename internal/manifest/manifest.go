@@ -125,7 +125,7 @@ func (m Manifest) Validate() error {
 	if !namePattern.MatchString(m.Artifact.Name) {
 		return errors.New("artifact.name is invalid")
 	}
-	if m.Artifact.Version == "" || len(m.Artifact.Version) > 128 {
+	if !regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$`).MatchString(m.Artifact.Version) {
 		return errors.New("artifact.version is required and limited to 128 bytes")
 	}
 	switch m.Artifact.Type {
@@ -195,11 +195,28 @@ func (m Manifest) Validate() error {
 			}
 		}
 	}
+	if m.Artifact.Type == "snapshot" {
+		roles := map[string]bool{}
+		for _, r := range m.Resources {
+			roles[r.Role] = true
+		}
+		for _, role := range []string{"snapshot-memory", "snapshot-state", "runtime-config"} {
+			if !roles[role] {
+				return fmt.Errorf("snapshot bundle requires %s", role)
+			}
+		}
+		if !roles["disk"] && !roles["rootfs"] {
+			return errors.New("snapshot bundle requires disk backing files")
+		}
+		if m.Runtime.VMMVersion == "" || m.Runtime.SnapshotVersion == "" {
+			return errors.New("snapshot bundle requires VMM and snapshot format versions")
+		}
+	}
 	return nil
 }
 
 func safePath(s string) bool {
-	if s == "" || len(s) > 512 || strings.ContainsRune(s, '\\') || strings.HasPrefix(s, "/") {
+	if strings.IndexFunc(s, func(r rune) bool { return r < 32 || r == 127 }) >= 0 || s == "" || len(s) > 512 || strings.ContainsRune(s, '\\') || strings.HasPrefix(s, "/") {
 		return false
 	}
 	clean := path.Clean(s)

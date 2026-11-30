@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -27,20 +28,32 @@ import (
 )
 
 type Config struct {
-	Database          *database.DB
-	Storage           *storage.Filesystem
-	MaxBundleBytes    int64
-	RequireSignatures bool
-	TrustedPublishers map[string]ed25519.PublicKey
-	Logger            *slog.Logger
+	Database               *database.DB
+	Storage                *storage.Filesystem
+	MaxBundleBytes         int64
+	RequireSignatures      bool
+	TrustedPublishers      map[string]ed25519.PublicKey
+	Logger                 *slog.Logger
+	ReplicationTargets     map[string]string
+	WebDir                 string
+	MaxConcurrentTransfers int
+	Scanner                Scanner
 }
 
 type Server struct {
-	cfg           Config
-	mux           *http.ServeMux
-	requests      atomic.Uint64
-	requestErrors atomic.Uint64
-	active        atomic.Int64
+	cfg                  Config
+	mux                  *http.ServeMux
+	requests             atomic.Uint64
+	requestErrors        atomic.Uint64
+	active               atomic.Int64
+	transferSlots        chan struct{}
+	limitMu              sync.Mutex
+	loginAttempts        map[string]loginWindow
+	uploaded             atomic.Int64
+	downloaded           atomic.Int64
+	verificationFailures atomic.Uint64
+	gcDeleted            atomic.Uint64
+	latencyMicros        atomic.Uint64
 }
 
 func New(cfg Config) *Server {
@@ -50,7 +63,10 @@ func New(cfg Config) *Server {
 	if cfg.Logger == nil {
 		cfg.Logger = slog.Default()
 	}
-	s := &Server{cfg: cfg, mux: http.NewServeMux()}
+	if cfg.MaxConcurrentTransfers < 1 {
+		cfg.MaxConcurrentTransfers = 8
+	}
+	s := &Server{cfg: cfg, mux: http.NewServeMux(), transferSlots: make(chan struct{}, cfg.MaxConcurrentTransfers), loginAttempts: map[string]loginWindow{}}
 	s.mux.HandleFunc("GET /health", s.health)
 	s.mux.HandleFunc("GET /ready", s.ready)
 	s.mux.HandleFunc("GET /metrics", s.metrics)
@@ -64,14 +80,15 @@ func New(cfg Config) *Server {
 	s.mux.HandleFunc("GET /api/v1/hosts", s.listHosts)
 	s.mux.HandleFunc("POST /api/v1/hosts", s.registerHost)
 	s.mux.HandleFunc("POST /api/v1/compatibility/check", s.checkCompatibility)
+	s.routes()
 	return s
 }
 
 func (s *Server) Handler() http.Handler {
 	authed := auth.Middleware(s.cfg.Database.Pool, s.mux, func(r *http.Request) bool {
-		return r.URL.Path == "/health" || r.URL.Path == "/ready" || r.URL.Path == "/metrics"
+		return r.URL.Path == "/health" || r.URL.Path == "/ready" || r.URL.Path == "/api/v1/login" || !strings.HasPrefix(r.URL.Path, "/api/") && r.URL.Path != "/metrics"
 	})
-	return s.requestContext(s.accessLog(authed))
+	return s.requestContext(s.accessLog(s.protect(authed)))
 }
 
 type requestIDKey struct{}
@@ -90,10 +107,15 @@ func (s *Server) requestContext(next http.Handler) http.Handler {
 		s.requests.Add(1)
 		s.active.Add(1)
 		defer s.active.Add(-1)
+		start := time.Now()
+		defer func() { s.latencyMicros.Add(uint64(time.Since(start).Microseconds())) }()
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("Referrer-Policy", "no-referrer")
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'")
 		rw := &statusWriter{ResponseWriter: w, status: 200}
 		ctx := context.WithValue(r.Context(), requestIDKey{}, id)
 		next.ServeHTTP(rw, r.WithContext(ctx))
-		if rw.status >= 500 {
+		if rw.status >= 400 {
 			s.requestErrors.Add(1)
 		}
 	})
@@ -126,7 +148,7 @@ func (s *Server) ready(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, 200, map[string]string{"status": "ready"})
 }
-func (s *Server) metrics(w http.ResponseWriter, _ *http.Request) {
+func (s *Server) basicMetrics(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "text/plain; version=0.0.4")
 	fmt.Fprintf(w, "microvm_registry_http_requests_total %d\nmicrovm_registry_http_errors_total %d\nmicrovm_registry_active_requests %d\n", s.requests.Load(), s.requestErrors.Load(), s.active.Load())
 }
@@ -142,7 +164,6 @@ func writeError(w http.ResponseWriter, status int, message string) {
 }
 
 // The writer wrapper supplies request ID without trusting caller input.
-type requestIDWriter interface{ Header() http.Header }
 
 func requestIDFromWriter(w http.ResponseWriter) string { return w.Header().Get("X-Request-ID") }
 
@@ -185,6 +206,13 @@ func (s *Server) publish(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 403, "publisher role required")
 		return
 	}
+	select {
+	case s.transferSlots <- struct{}{}:
+		defer func() { <-s.transferSlots }()
+	default:
+		writeError(w, 429, "concurrent transfer limit reached")
+		return
+	}
 	if r.ContentLength > s.cfg.MaxBundleBytes {
 		writeError(w, 413, "bundle exceeds configured limit")
 		return
@@ -210,14 +238,27 @@ func (s *Server) publish(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
+	if r.ContentLength > 0 {
+		s.uploaded.Add(r.ContentLength)
+	}
 	m := bundle.Manifest
 	if m.Artifact.Namespace != p.Namespace {
 		writeError(w, 403, "token cannot publish to this namespace")
 		return
 	}
+	keys, keyErr := s.publisherKeys(r.Context(), p.Namespace)
+	if keyErr != nil {
+		writeError(w, 503, "publisher trust unavailable")
+		return
+	}
+	var nsRequired bool
+	if err := tx.QueryRow(r.Context(), `SELECT require_signatures FROM namespaces WHERE name=$1`, p.Namespace).Scan(&nsRequired); err != nil {
+		writeError(w, 500, "namespace unavailable")
+		return
+	}
 	verified := false
 	keyID := ""
-	if len(bundle.Signature) == 0 && s.cfg.RequireSignatures {
+	if len(bundle.Signature) == 0 && (s.cfg.RequireSignatures || nsRequired) {
 		writeError(w, 422, "a trusted publisher signature is required")
 		return
 	}
@@ -227,13 +268,30 @@ func (s *Server) publish(w http.ResponseWriter, r *http.Request) {
 			writeError(w, 422, "invalid signature envelope")
 			return
 		}
-		result := signing.Verify(m, env, s.cfg.TrustedPublishers)
+		result := signing.Verify(m, env, keys)
 		verified = result.Verified
 		keyID = result.KeyID
-		if s.cfg.RequireSignatures && !verified {
+		if (s.cfg.RequireSignatures || nsRequired) && !verified {
 			writeError(w, 422, "signature did not verify with a trusted publisher key")
 			return
 		}
+	}
+	if len(bundle.Signature) > 0 && !verified {
+		s.verificationFailures.Add(1)
+		s.quarantine(r, bundle.ManifestDigest, "untrusted or invalid signature")
+		writeError(w, 422, "signature did not verify with a trusted publisher key")
+		return
+	}
+	if s.cfg.Scanner != nil {
+		if err := s.cfg.Scanner.Scan(r.Context(), m, s.cfg.Storage); err != nil {
+			s.quarantine(r, bundle.ManifestDigest, "scanner rejected bundle")
+			writeError(w, 422, "scanner rejected bundle")
+			return
+		}
+	}
+	if _, err := tx.Exec(r.Context(), `SELECT pg_advisory_xact_lock(hashtextextended($1,1))`, p.Namespace); err != nil {
+		writeError(w, 500, "quota coordination failed")
+		return
 	}
 	manifestJSON, err := json.Marshal(m)
 	if err != nil {
@@ -273,6 +331,23 @@ func (s *Server) publish(w http.ResponseWriter, r *http.Request) {
 	}
 	if !errors.Is(err, pgx.ErrNoRows) {
 		writeError(w, 500, "artifact version lookup failed")
+		return
+	}
+	var logical, quota int64
+	if err := tx.QueryRow(r.Context(), `SELECT COALESCE((SELECT sum(ar.size_bytes) FROM artifact_resources ar JOIN artifact_versions v USING(version_id) JOIN artifacts a USING(artifact_id) WHERE a.namespace=n.name),0),n.quota_bytes FROM namespaces n WHERE name=$1`, p.Namespace).Scan(&logical, &quota); err != nil {
+		writeError(w, 500, "quota lookup failed")
+		return
+	}
+	var incoming int64
+	for _, res := range m.Resources {
+		if res.Size > quota-incoming {
+			writeError(w, 413, "namespace quota exceeded")
+			return
+		}
+		incoming += res.Size
+	}
+	if logical > quota-incoming {
+		writeError(w, 413, "namespace quota exceeded")
 		return
 	}
 	var versionID int64
@@ -410,7 +485,7 @@ func (s *Server) artifactByPath(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 500, "stored manifest is invalid")
 		return
 	}
-	writeJSON(w, 200, map[string]any{"manifest": m, "manifest_digest": digest, "created_at": created, "resources": list, "signatures": sigs, "signature_verified": len(sigs) > 0 && sigs[0]["verified"] == true, "simulated": false})
+	writeJSON(w, 200, map[string]any{"manifest": m, "manifest_digest": digest, "created_at": created, "resources": list, "signatures": sigs, "signature_verified": s.currentVerification(r.Context(), p.Namespace, m, sigs), "simulated": false})
 }
 
 func (s *Server) getObject(w http.ResponseWriter, r *http.Request) {
@@ -442,9 +517,10 @@ func (s *Server) getObject(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("ETag", "\""+strings.TrimPrefix(digest, "sha256:")+"\"")
-	w.Header().Set("Cache-Control", "private, immutable")
+	w.Header().Set("Cache-Control", "private, max-age=0")
 	w.Header().Set("Content-Type", "application/octet-stream")
 	http.ServeContent(w, r, digest, st.ModTime(), f)
+	s.downloaded.Add(st.Size())
 }
 
 func (s *Server) createToken(w http.ResponseWriter, r *http.Request) {
@@ -549,6 +625,10 @@ func (s *Server) registerHost(w http.ResponseWriter, r *http.Request) {
 	if req.Simulated {
 		source = "simulated"
 	}
+	if p.Role == "host-agent" {
+		writeError(w, 403, "host credentials cannot register hosts")
+		return
+	}
 	req.Profile.ID = req.ID
 	req.Profile.Name = req.Name
 	req.Profile.Source = source
@@ -567,7 +647,12 @@ func (s *Server) registerHost(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 409, "host registration conflicts with an existing host")
 		return
 	}
-	writeJSON(w, 200, map[string]any{"host": req.Profile, "simulated": req.Simulated})
+	token, err := s.hostCredential(r.Context(), p, req.ID)
+	if err != nil {
+		writeError(w, 500, "host credential creation failed")
+		return
+	}
+	writeJSON(w, 200, map[string]any{"host": req.Profile, "simulated": req.Simulated, "token": token})
 }
 
 func (s *Server) listHosts(w http.ResponseWriter, r *http.Request) {

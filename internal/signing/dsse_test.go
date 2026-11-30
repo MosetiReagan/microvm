@@ -15,7 +15,7 @@ func TestDSSESignVerifyAndTamper(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	m := manifest.Manifest{SchemaVersion: "1.0", Artifact: manifest.Artifact{Namespace: "ns", Name: "vm", Version: "1", Type: "snapshot"}, Platform: manifest.Platform{Architecture: "x86_64", OS: "linux"}, Runtime: manifest.Runtime{Backend: "firecracker"}, Resources: []manifest.Resource{{Name: "state", Role: "snapshot-state", Path: "state", Digest: "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}}}
+	m := manifest.Manifest{SchemaVersion: "1.0", Artifact: manifest.Artifact{Namespace: "ns", Name: "vm", Version: "1", Type: "runtime-package"}, Platform: manifest.Platform{Architecture: "x86_64", OS: "linux"}, Runtime: manifest.Runtime{Backend: "firecracker"}, Resources: []manifest.Resource{{Name: "state", Role: "snapshot-state", Path: "state", Digest: "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}}}
 	e, err := Sign(m, k)
 	if err != nil {
 		t.Fatal(err)
