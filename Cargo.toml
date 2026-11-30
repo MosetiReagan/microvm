@@ -1,0 +1,14 @@
+[package]
+name = "microvm"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.74"
+description = "A small Linux KVM-based virtual machine monitor"
+license = "MIT"
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "microvm"
+path = "src/main.rs"
