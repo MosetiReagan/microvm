@@ -1,0 +1,6 @@
+=== RUN   TestRealFirecrackerSnapshotRestore
+    firecracker_test.go:33: {"status":"BLOCKED_INFRASTRUCTURE","reason":"requires accessible KVM, firecracker binary, MVR_HARDWARE_CONFIG and MVR_GUEST_ECHO_PORT","vm_execution_verified":false}
+--- FAIL: TestRealFirecrackerSnapshotRestore (0.00s)
+FAIL
+FAIL	github.com/microvm-registry/microvm-registry/tests/hardware	0.003s
+FAIL

@@ -1,0 +1,1 @@
+PASS: docker-compose v2.39.4 parsed and validated docker-compose.yml with .env.example; no Docker Engine/container launch available.

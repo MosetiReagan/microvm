@@ -1,0 +1,50 @@
+./scripts/test-db.sh python3 tests/e2e/lifecycle.py
+
+> microvm-registry-dashboard@0.1.0 test
+> playwright test
+
+
+Running 1 test using 1 worker
+
+  ✓  1 tests/dashboard.spec.ts:2:1 › live registry dashboard: login, artifact details, administration, mobile (2.6s)
+
+  1 passed (3.7s)
+{
+  "status": "TESTED",
+  "database": "PostgreSQL",
+  "host_processes": 3,
+  "simulated_hosts": 2,
+  "observed_linux_hosts": 1,
+  "host_source": "simulated",
+  "vm_execution_verified": false,
+  "artifact_bytes": 10223616,
+  "timings": {
+    "resumed_upload_seconds": 0.12059446898638271,
+    "range_download_seconds": 0.0318777649954427
+  },
+  "server_peak_rss_kib": 21692,
+  "replication_targets": [
+    "local"
+  ],
+  "checks": [
+    "pack",
+    "gzip",
+    "sign",
+    "resume-upload",
+    "publish",
+    "immutability",
+    "inspect",
+    "signature",
+    "compatibility",
+    "pull",
+    "range-resume",
+    "unpack",
+    "host-distribution",
+    "persistent-cache-hit",
+    "replication",
+    "audit",
+    "cross-tenant-denial",
+    "delete",
+    "safe-gc"
+  ]
+}

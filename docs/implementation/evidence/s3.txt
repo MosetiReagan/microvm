@@ -1,0 +1,44 @@
+=== RUN   TestS3MultipartRealProtocol
+--- PASS: TestS3MultipartRealProtocol (0.44s)
+PASS
+ok  	github.com/microvm-registry/microvm-registry/internal/storage	0.440s
+{
+  "status": "TESTED",
+  "database": "PostgreSQL",
+  "host_processes": 3,
+  "simulated_hosts": 2,
+  "observed_linux_hosts": 1,
+  "host_source": "simulated",
+  "vm_execution_verified": false,
+  "artifact_bytes": 10223616,
+  "timings": {
+    "resumed_upload_seconds": 0.10346537799341604,
+    "range_download_seconds": 0.03077467600814998
+  },
+  "server_peak_rss_kib": 22628,
+  "replication_targets": [
+    "local",
+    "s3"
+  ],
+  "checks": [
+    "pack",
+    "gzip",
+    "sign",
+    "resume-upload",
+    "publish",
+    "immutability",
+    "inspect",
+    "signature",
+    "compatibility",
+    "pull",
+    "range-resume",
+    "unpack",
+    "host-distribution",
+    "persistent-cache-hit",
+    "replication",
+    "audit",
+    "cross-tenant-denial",
+    "delete",
+    "safe-gc"
+  ]
+}

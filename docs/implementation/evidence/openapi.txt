@@ -1,0 +1,2 @@
+OpenAPI 3.1 validation: PASS
+Documented paths: 49

@@ -158,7 +158,7 @@ def main() -> None:
             result = owner.request("POST", "/gc", {"dry_run": False})
             assert result["objects"] >= 1 and not obj.exists()
             print(json.dumps({"status": "TESTED", "database": "PostgreSQL", "host_processes": 3, "simulated_hosts": 2, "observed_linux_hosts": 1,
-                              "host_source": "simulated", "vm_execution_verified": False,
+                              "distribution_profile_sources": ["simulated", "observed"], "vm_execution_verified": False,
                               "artifact_bytes": resource["size"], "timings": timings,
                               "server_peak_rss_kib": next((int(line.split()[1]) for line in Path(f"/proc/{server.pid}/status").read_text().splitlines() if line.startswith("VmHWM:")), None), "replication_targets": list(targets),
                               "checks": ["pack", "gzip", "sign", "resume-upload", "publish", "immutability",

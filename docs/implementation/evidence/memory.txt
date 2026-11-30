@@ -1,0 +1,29 @@
+goos: linux
+goarch: amd64
+pkg: github.com/microvm-registry/microvm-registry/internal/storage
+cpu: Intel(R) Xeon(R) Platinum 8488C
+BenchmarkCASStreaming/128MiB-2         	       1	 277960294 ns/op	 482.87 MB/s	   34976 B/op	      30 allocs/op
+PASS
+	Command being timed: "/tmp/mvr-tools/storage-bench -test.run ^$ -test.bench BenchmarkCASStreaming/128MiB$ -test.benchmem -test.benchtime=1x"
+	User time (seconds): 0.08
+	System time (seconds): 0.12
+	Percent of CPU this job got: 63%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.34
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 13008
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 1169
+	Voluntary context switches: 526
+	Involuntary context switches: 32
+	Swaps: 0
+	File system inputs: 8
+	File system outputs: 524296
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

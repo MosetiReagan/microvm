@@ -1,0 +1,32 @@
+./scripts/test-db.sh go test -race -count=1 ./...
+?   	github.com/microvm-registry/microvm-registry/cmd/host-agent	[no test files]
+?   	github.com/microvm-registry/microvm-registry/cmd/microvm-registry	[no test files]
+?   	github.com/microvm-registry/microvm-registry/cmd/server	[no test files]
+?   	github.com/microvm-registry/microvm-registry/cmd/worker	[no test files]
+?   	github.com/microvm-registry/microvm-registry/internal/agent	[no test files]
+ok  	github.com/microvm-registry/microvm-registry/internal/api	3.136s
+?   	github.com/microvm-registry/microvm-registry/internal/auth	[no test files]
+ok  	github.com/microvm-registry/microvm-registry/internal/backend	1.021s
+ok  	github.com/microvm-registry/microvm-registry/internal/cache	1.157s
+?   	github.com/microvm-registry/microvm-registry/internal/cliapp	[no test files]
+ok  	github.com/microvm-registry/microvm-registry/internal/compatibility	1.013s
+?   	github.com/microvm-registry/microvm-registry/internal/config	[no test files]
+?   	github.com/microvm-registry/microvm-registry/internal/database	[no test files]
+ok  	github.com/microvm-registry/microvm-registry/internal/manifest	1.017s
+ok  	github.com/microvm-registry/microvm-registry/internal/packaging	1.023s
+ok  	github.com/microvm-registry/microvm-registry/internal/signing	1.021s
+ok  	github.com/microvm-registry/microvm-registry/internal/storage	1.029s
+?   	github.com/microvm-registry/microvm-registry/pkg/backend	[no test files]
+?   	github.com/microvm-registry/microvm-registry/pkg/client	[no test files]
+?   	github.com/microvm-registry/microvm-registry/pkg/manifest	[no test files]
+PYTHONPATH=sdk/python python3 -m unittest discover -s sdk/python/tests -v
+test_ranges_and_error (test_client.SDKTest.test_ranges_and_error) ... ok
+test_url_validation (test_client.SDKTest.test_url_validation) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.526s
+
+OK
+go vet ./...
+python3 scripts/check-migrations.py
+Embedded migration checksums match published SQL files

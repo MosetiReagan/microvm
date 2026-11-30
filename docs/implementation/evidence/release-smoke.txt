@@ -1,0 +1,42 @@
+{
+  "status": "TESTED",
+  "database": "PostgreSQL",
+  "host_processes": 3,
+  "simulated_hosts": 2,
+  "observed_linux_hosts": 1,
+  "distribution_profile_sources": [
+    "simulated",
+    "observed"
+  ],
+  "vm_execution_verified": false,
+  "artifact_bytes": 10223616,
+  "timings": {
+    "resumed_upload_seconds": 0.11244191000878345,
+    "range_download_seconds": 0.028565208995132707
+  },
+  "server_peak_rss_kib": 18632,
+  "replication_targets": [
+    "local"
+  ],
+  "checks": [
+    "pack",
+    "gzip",
+    "sign",
+    "resume-upload",
+    "publish",
+    "immutability",
+    "inspect",
+    "signature",
+    "compatibility",
+    "pull",
+    "range-resume",
+    "unpack",
+    "host-distribution",
+    "persistent-cache-hit",
+    "replication",
+    "audit",
+    "cross-tenant-denial",
+    "delete",
+    "safe-gc"
+  ]
+}

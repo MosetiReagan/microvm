@@ -1,0 +1,6 @@
+MicroVM Artifact Registry
+Copyright 2026 MicroVM Artifact Registry contributors
+
+This project uses third-party packages under their respective licenses.
+Go modules and JavaScript dependencies are recorded in go.sum and web/package-lock.json.
+Firecracker is a separate upstream project; no Firecracker binary or guest OS is bundled.

@@ -1,0 +1,1 @@
+ok  	github.com/microvm-registry/microvm-registry/tests/hardware	0.003s [no tests to run]

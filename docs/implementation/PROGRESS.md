@@ -25,3 +25,24 @@ Passed `scripts/test-db.sh python3 tests/e2e/lifecycle.py`: fresh server process
 ## Milestone 5: hardening in progress
 
 Added immutable deletion tombstones, signed in-toto/DSSE provenance, strict host credential routing, request limits, recovery diagnostics, cache-prune delivery, job lease renewal/cancellation and archive trailer checks. Race tests pass against real PostgreSQL. Initial vulnerability scan identified old pgx/x-text/AWS dependencies; upgraded to patched versions and Go 1.27.4. Subsequent govulncheck reports no vulnerabilities. Updated the Vite development dependency after npm audit; final checks and release packaging follow.
+
+## Milestone 6: completed local software qualification and delivery
+
+All local software qualification gates pass: `make verify`, real-service E2E and
+Chromium desktop/mobile, local S3 multipart + replication, extracted amd64 archive
+lifecycle, SDK installation, OpenAPI validation, dependency scans and benchmarks.
+Go race tests run against a new isolated PostgreSQL cluster. An observed Linux
+agent was also exercised alongside two simulated agents. Recorded memory and
+throughput samples are in evidence and the final report. Linux amd64/arm64
+archives and checksums were built; arm64 was cross-compiled rather than executed.
+
+Compose configuration validates; Docker Engine/container launch and real
+Firecracker/KVM restoration remain explicit infrastructure gates. The hardware
+test compiles and correctly fails as BLOCKED_INFRASTRUCTURE here. No VM execution
+or cross-host restoration is claimed. Release signing lacks a production identity.
+
+README, contributor guidance, Apache-2.0 license, operations/security/API/CLI
+instructions, known limits, capability JSON and FINAL_DELIVERY_REPORT.md now
+match the delivered registry. CI is configured but not remotely run. No remote
+exists, so commits/releases remain local. Next external work is qualification on
+a real Docker/KVM/provider environment, not another scaffold implementation pass.

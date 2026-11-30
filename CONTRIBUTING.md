@@ -1,35 +1,24 @@
 # Contributing
 
-## Local checks
+Use Go 1.27.4, PostgreSQL 16+, Python 3.10+, Node 22+ and npm. Product operation
+requires no KVM; hardware qualification is an explicit separate gate.
 
-Before committing Rust changes, run:
+Run `make verify`, `make web`, and `make e2e`. For UI changes install Playwright's
+Chromium and run `MVR_BROWSER_TESTS=1 make e2e`. Database tests use a dedicated
+disposable PostgreSQL database, not a production URL. S3 integration tests use a
+local protocol service; never claim they qualify a production storage deployment.
 
-```sh
-cargo fmt --check
-cargo test
-cargo clippy --all-targets -- -D warnings
-```
+Keep commits focused and independently buildable. Prefer Conventional Commit
+subjects. Never store credentials, generated guest disks, private keys, local
+`.env` files or runtime data in Git. Avoid unbounded reads of VM-sized resources.
 
-The default test suite must work without `/dev/kvm`. Put tests that require a
-Linux KVM host behind an explicit opt-in so configuration and CLI changes stay
-easy to verify on ordinary development machines.
+Add migration files under both `migrations/` and `internal/database/`. Never edit
+an applied migration. Run `python3 scripts/check-migrations.py` and regenerate
+the API contract with `python3 scripts/generate-openapi.py` after route changes.
 
-## Commits
+For every new capability provide code, relevant real-software tests, operational
+instructions and honest capability status. Simulated results must remain labelled
+in the API, CLI, dashboard, metrics and reports. Snapshot transfer is distinct
+from VM execution. See `tests/hardware/README.md` for the hardware gate.
 
-Keep each commit focused on one reviewable change and make sure it builds on its
-own. Use a short Conventional Commit-style subject, for example:
-
-```text
-feat: add KVM capability detection
-test: cover invalid guest memory settings
-docs: describe the guest boot flow
-```
-
-Prefer small, sequential commits that explain the project as it grows. Avoid
-combining unrelated refactors, features, and formatting changes in one commit.
-
-## Design direction
-
-Keep host-specific KVM access separate from guest configuration and CLI
-handling. Validate user input before opening host resources, and report host
-capability or I/O failures with enough context to diagnose them.
+Report vulnerabilities privately following SECURITY.md.

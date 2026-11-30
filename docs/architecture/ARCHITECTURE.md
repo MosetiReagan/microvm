@@ -17,3 +17,19 @@ Publication validates a bounded manifest, stages/hash-verifies each declared res
 Firecracker, Cloud Hypervisor, QEMU, and simulation are distinct backend validators. A simulated host can answer metadata/capability questions and exercise transfer/cache behavior; its result always says `SIMULATED`. Neither registry nor agent starts a VM.
 
 Deployment components and optional adapters are independently deployable within the monolith. UI and clients use only public versioned APIs. PostgreSQL is the source of truth; there is no in-memory-only product mode.
+
+## Delivered implementation (2026-11-30)
+
+Four Go executables share small domain modules: API server, optional background
+worker, non-executing host agent and CLI. PostgreSQL holds scoped metadata, trust,
+users, sessions, durable leases and audit. Filesystem CAS holds primary bytes;
+local/S3-compatible targets receive verified replicas plus immutable receipts.
+React is served on the API origin; SDK/CLI use the same REST boundary. Runtime
+execution is never part of an automatic upload, scan, compatibility or prefetch.
+
+A global advisory lock excludes destructive collection from publication and
+replication reads. Namespace locks serialize quota accounting. Version uniqueness
+and tombstones prevent replacement. Crash consistency crosses filesystem fsync /
+atomic linking before SQL commit; orphan content is safe and recoverable by GC.
+Workers claim persisted jobs with bounded retries; host credentials are bound to
+host IDs and nonce leases. See operational docs for failure recovery and limits.
