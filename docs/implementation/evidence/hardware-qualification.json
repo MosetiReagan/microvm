@@ -1,0 +1,38 @@
+{
+  "recorded_at": "2026-11-30T16:34:00Z",
+  "status": "HARDWARE_VERIFIED",
+  "scope": "same-host Firecracker create, full snapshot, stop, restore and fresh guest vsock echo",
+  "cross_host_verified": false,
+  "command_template": "sudo env PATH=\"<firecracker-bin-dir>:$PATH\" MVR_HARDWARE_CONFIG=\"<fixture-dir>/firecracker.json\" MVR_GUEST_ECHO_PORT=5252 go test -tags hardware -count=1 -v ./tests/hardware",
+  "command_note": "Template omits the host staging path and temporary fixture directory used for this recorded run.",
+  "result": "PASS: TestRealFirecrackerSnapshotRestore; 7.68s",
+  "vmm": {
+    "version": "v1.18.0",
+    "sha256": "b33f46cd6d88834cf6a4f8d184f08f219809c636236bffd286d233a60602a2ba",
+    "jailer_sha256": "ddadbaa15b5c942271a83b7040ca7259c8ccf92a9e08d44cce0b86fa407ba460"
+  },
+  "kernel": {
+    "source": "prepared pinned qualification fixture",
+    "sha256": "bd8327904d74bb95d02ba2e5ad4a3f4e791a58ec64fb377615e87f645cf82afa"
+  },
+  "rootfs": {
+    "source": "disposable copy of the prepared pinned qualification rootfs with a static newline vsock echo init",
+    "size_bytes": 805306368,
+    "sha256": "a55f0deea6db956bb6df10aab3ba0a0b0cbccf858e13af7c2049a4abb54152da"
+  },
+  "checks": [
+    "accessible /dev/kvm",
+    "Firecracker API socket readiness",
+    "fresh guest vsock echo before snapshot",
+    "full state and memory snapshot",
+    "source VMM stop",
+    "new VMM snapshot load and resume",
+    "fresh guest vsock echo after restore",
+    "disposable backing disk copy"
+  ],
+  "limitations": [
+    "The fixture was prepared on this host and was not committed as an 805 MiB repository asset.",
+    "This verifies same-host execution and restore only; cross-host CPU compatibility remains unverified.",
+    "The guest echo is a qualification fixture and is not a production guest agent."
+  ]
+}
