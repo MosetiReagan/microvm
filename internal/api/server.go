@@ -287,6 +287,8 @@ func (s *Server) publish(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	// Keep quota accounting and the publication commit in one namespace-scoped
+	// critical section so concurrent publishes cannot both spend the same quota.
 	if _, err := tx.Exec(r.Context(), `SELECT pg_advisory_xact_lock(hashtextextended($1,1))`, p.Namespace); err != nil {
 		writeError(w, 500, "quota coordination failed")
 		return

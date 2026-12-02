@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -227,6 +228,117 @@ func TestRegistryLifecycle(t *testing.T) {
 			t.Fatal("GC removed live object", err)
 		}
 	})
+	t.Run("concurrent publications cannot exceed namespace quota", func(t *testing.T) {
+		namespace := fmt.Sprintf("quota-race-%d", time.Now().UnixNano())
+		quota := int64(len(content))
+		ns := call("POST", "/api/v1/namespaces", token, map[string]any{"name": namespace, "quota_bytes": quota}, 201)
+		nsToken := ns["token"].(string)
+
+		// Pause each publication after bundle ingestion but before it acquires the
+		// namespace lock. A delayed database insert then gives an unlocked
+		// implementation time to let both requests pass the quota read.
+		suffix := fmt.Sprintf("%d", time.Now().UnixNano())
+		functionName := "mvr_quota_delay_" + suffix
+		triggerName := "mvr_quota_delay_trigger_" + suffix
+		_, err := db.Pool.Exec(ctx, fmt.Sprintf(`CREATE FUNCTION public.%s() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM artifacts WHERE artifact_id=NEW.artifact_id AND namespace='%s') THEN
+    PERFORM pg_sleep(0.5);
+  END IF;
+  RETURN NEW;
+END;
+$$`, functionName, namespace))
+		if err != nil {
+			t.Fatal("create quota race delay function:", err)
+		}
+		_, err = db.Pool.Exec(ctx, fmt.Sprintf(`CREATE TRIGGER %s BEFORE INSERT ON artifact_versions FOR EACH ROW EXECUTE FUNCTION public.%s()`, triggerName, functionName))
+		if err != nil {
+			_, _ = db.Pool.Exec(ctx, fmt.Sprintf(`DROP FUNCTION public.%s()`, functionName))
+			t.Fatal("create quota race delay trigger:", err)
+		}
+		t.Cleanup(func() {
+			_, _ = db.Pool.Exec(context.Background(), fmt.Sprintf(`DROP TRIGGER IF EXISTS %s ON artifact_versions`, triggerName))
+			_, _ = db.Pool.Exec(context.Background(), fmt.Sprintf(`DROP FUNCTION IF EXISTS public.%s()`, functionName))
+		})
+
+		arrived := make(chan struct{}, 2)
+		release := make(chan struct{})
+		previousScanner := server.cfg.Scanner
+		server.cfg.Scanner = scannerFunc(func(ctx context.Context, _ manifest.Manifest, _ storage.Store) error {
+			arrived <- struct{}{}
+			select {
+			case <-release:
+				return nil
+			case <-ctx.Done():
+				return ctx.Err()
+			}
+		})
+		defer func() { server.cfg.Scanner = previousScanner }()
+
+		makeBundle := func(name string) []byte {
+			t.Helper()
+			quotaManifest := m
+			quotaManifest.Artifact.Namespace = namespace
+			quotaManifest.Artifact.Name = name
+			quotaManifest.Artifact.Version = "1"
+			var out bytes.Buffer
+			if err := packaging.Write(&out, quotaManifest, func(string) (io.ReadCloser, error) {
+				return io.NopCloser(bytes.NewReader(content)), nil
+			}); err != nil {
+				t.Fatal(err)
+			}
+			return out.Bytes()
+		}
+		bodies := [][]byte{makeBundle("quota-a"), makeBundle("quota-b")}
+		start := make(chan struct{})
+		codes := make(chan int, len(bodies))
+		var wg sync.WaitGroup
+		for _, body := range bodies {
+			wg.Add(1)
+			go func(body []byte) {
+				defer wg.Done()
+				<-start
+				req, err := http.NewRequest("POST", httpServer.URL+"/api/v1/artifacts/publish", bytes.NewReader(body))
+				if err != nil {
+					codes <- 0
+					return
+				}
+				req.Header.Set("Authorization", "Bearer "+nsToken)
+				res, err := http.DefaultClient.Do(req)
+				if err != nil {
+					codes <- 0
+					return
+				}
+				io.Copy(io.Discard, res.Body)
+				res.Body.Close()
+				codes <- res.StatusCode
+			}(body)
+		}
+		close(start)
+		for i := 0; i < len(bodies); i++ {
+			select {
+			case <-arrived:
+			case <-time.After(5 * time.Second):
+				close(release)
+				wg.Wait()
+				t.Fatal("both publishes did not reach quota barrier")
+			}
+		}
+		close(release)
+		wg.Wait()
+		first, second := <-codes, <-codes
+		if !((first == http.StatusCreated && second == http.StatusRequestEntityTooLarge) || (first == http.StatusRequestEntityTooLarge && second == http.StatusCreated)) {
+			t.Fatalf("concurrent quota publishes returned %d/%d; want one 201 and one 413", first, second)
+		}
+
+		var logical int64
+		if err := db.Pool.QueryRow(ctx, `SELECT COALESCE(sum(ar.size_bytes),0) FROM artifact_resources ar JOIN artifact_versions v USING(version_id) JOIN artifacts a USING(artifact_id) WHERE a.namespace=$1`, namespace).Scan(&logical); err != nil {
+			t.Fatal("read namespace logical usage:", err)
+		}
+		if logical > quota {
+			t.Fatalf("concurrent publishes exceeded quota: logical usage %d > quota %d", logical, quota)
+		}
+	})
 	t.Run("retention protects tagged versions", func(t *testing.T) {
 		for _, v := range []string{"1", "2", "3"} {
 			copy := m
@@ -359,3 +471,9 @@ func TestRegistryLifecycle(t *testing.T) {
 
 }
 func stringMustJSON(v any) string { b, _ := json.Marshal(v); return string(b) }
+
+type scannerFunc func(context.Context, manifest.Manifest, storage.Store) error
+
+func (f scannerFunc) Scan(ctx context.Context, m manifest.Manifest, store storage.Store) error {
+	return f(ctx, m, store)
+}
