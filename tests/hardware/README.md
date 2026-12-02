@@ -10,6 +10,9 @@ Firecracker binary on PATH, an absolute-path kernel and trusted rootfs fixture.
 The rootfs init process must run a newline echo service on the chosen vsock port.
 Pass a Firecracker JSON configuration with `boot-source`, `drives` and
 `machine-config`; use absolute host paths. Do not configure network interfaces.
+The host side of Firecracker's vsock Unix socket consumes the `CONNECT <port>`
+header. The guest receives the following payload and must echo it exactly; the
+test checks the Firecracker `OK <local-port>` response and then the guest echo.
 The test copies every backing disk to its private temporary directory, overrides
 the vsock UDS, and owns/kills both VMM processes. It never changes the source
 fixture disk. Space is required for the copied disks and full memory snapshot.
@@ -31,4 +34,13 @@ result. Successful evidence is scoped to same-host creation/restoration and
 fresh guest execution. Cross-host restoration requires a second independently
 characterized compatible host and is not verified here. Diff memory must be
 merged by version-matched Firecracker tooling before restore. This script itself
-has only been compiled locally; no hardware pass is claimed.
+uses private copies of the trusted fixture disks and never modifies the supplied
+files. Use disposable fixture data; do not use production disks.
+
+The same-host fixture qualification passed on 2026-11-30 with Firecracker
+v1.18.0; it created a full snapshot, stopped the source VMM, restored in a new
+VMM, and completed a fresh guest vsock echo. The run details and fixture hashes
+are recorded in
+[`hardware-qualification.json`](../../docs/implementation/evidence/hardware-qualification.json).
+This result does not qualify artifact-driven VM execution, guest isolation, or
+cross-host restoration.

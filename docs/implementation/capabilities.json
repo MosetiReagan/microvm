@@ -86,8 +86,8 @@
       "evidence": "Unix HTTP protocol integration against a test socket; not VM execution"
     },
     "firecracker_snapshot_restore": {
-      "status": "BLOCKED_INFRASTRUCTURE",
-      "evidence": "requires accessible KVM, Firecracker binary and prepared kernel/rootfs echo fixture"
+      "status": "TESTED",
+      "evidence": "same-host Firecracker v1.18.0 create/full snapshot/stop/restore and fresh guest vsock echo; see evidence/hardware-qualification.json. Does not qualify artifact-driven VM execution or guest isolation."
     },
     "cross_host_restore": {
       "status": "BLOCKED_INFRASTRUCTURE",

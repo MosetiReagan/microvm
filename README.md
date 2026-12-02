@@ -8,10 +8,11 @@ immutable manifests, store deduplicated content, verify publishers, evaluate hos
 compatibility, and distribute artifacts through authenticated host agents.
 
 **Release: 0.1.0 preview.** The software lifecycle is tested locally without KVM.
-Simulated hosts are labelled throughout. Real Firecracker boot/restore and
-cross-host CPU compatibility remain hardware qualification gates; a successful
-artifact transfer never means that a VM booted. See the [delivery report](docs/implementation/FINAL_DELIVERY_REPORT.md)
-and [capability report](docs/implementation/capabilities.json) for exact evidence.
+A same-host Firecracker snapshot/restore qualification passed with a prepared
+echo fixture. Simulated hosts are labelled throughout, and artifact transfers
+do not execute VMs. Cross-host CPU compatibility remains unverified. See the
+[delivery report](docs/implementation/FINAL_DELIVERY_REPORT.md) and
+[capability report](docs/implementation/capabilities.json) for exact evidence.
 
 ## Quick start with Docker Compose
 
@@ -120,8 +121,8 @@ make release               # Linux amd64/arm64 archives plus SHA256SUMS
 It creates and removes a private temporary cluster; it never changes the system
 cluster. `MVR_TEST_DATABASE_URL` can point to a dedicated disposable test database.
 For S3 protocol tests, see `scripts/test-s3.sh`. Hardware tests are explicit:
-[qualification instructions](tests/hardware/README.md); missing hardware is a
-blocked gate, never a passing VM test.
+[qualification instructions](tests/hardware/README.md); missing prerequisites
+produce a failing `BLOCKED_INFRASTRUCTURE` result, never a passing VM test.
 
 ## Documentation
 

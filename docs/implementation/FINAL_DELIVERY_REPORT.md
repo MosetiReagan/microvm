@@ -16,9 +16,10 @@ deployment and delivery milestones.
 
 **Assessment:** ready for evaluation as a software preview qualified locally
 and in GitHub CI.
-This report does **not** certify production deployment, guest execution safety,
-real Firecracker restoration, or cross-host CPU compatibility. Applicable
-hardware-dependent tests are isolated and explicitly blocked rather than passed.
+This report does **not** certify production deployment, artifact-driven guest
+execution, guest isolation, or cross-host CPU compatibility. A same-host
+Firecracker fixture snapshot/restore pass is recorded below; it does not remove
+those limits.
 
 ## Delivered architecture and features
 
@@ -69,7 +70,8 @@ S3 is a replication backend rather than automatic primary failover.
 | npm dependency audit | 0 vulnerabilities, including development dependencies | `evidence/npm-audit.txt` |
 | Compose configuration and startup | PASS: local configuration validation, plus GitHub CI image build and fresh Compose deployment through `/ready` | `evidence/compose-config.txt`; [containers job](https://github.com/MosetiReagan/microvm/actions/runs/46454736961/job/141974495402) |
 | Hardware test compilation | PASS | `evidence/hardware-compile.txt` |
-| Actual hardware gate | BLOCKED_INFRASTRUCTURE: nonzero test result, no execution pass | `evidence/hardware-gate.txt` |
+| Initial hardware gate | BLOCKED_INFRASTRUCTURE because KVM, Firecracker and fixtures were unavailable in that run | `evidence/hardware-gate.txt` |
+| Same-host Firecracker qualification | PASS: full snapshot, source stop, restore in a new VMM and fresh guest vsock echo; cross-host restore unverified | `evidence/hardware-qualification.json` |
 | Linux amd64 and arm64 archives | Built; amd64 executed, arm64 cross-compiled only; SHA256SUMS generated | `dist/` in repository root |
 | GitHub CI after runner fix | PASS: complete verification job, browser E2E, S3 protocol tests, SDK installation and Compose startup | [run 46455993650](https://github.com/MosetiReagan/microvm/actions/runs/46455993650); `evidence/github-qualification.json` |
 | GitHub release archive workflow | PASS: amd64/arm64 archives and Python wheel uploaded; downloaded checksums verified; extracted amd64 signed lifecycle passed against fresh PostgreSQL | [run 46456087285](https://github.com/MosetiReagan/microvm/actions/runs/46456087285); `evidence/github-archive-smoke.txt` |
@@ -162,16 +164,13 @@ checksums are recorded in `evidence/github-qualification.json`; the downloaded
 amd64 execution result is in `evidence/github-archive-smoke.txt`. The archives are
 available as GitHub Actions artifacts; no tagged public release was pushed.
 
-## Blocked integrations and exact next verification
+## Remaining qualification and exact next verification
 
-1. **Firecracker/KVM:** on a qualified Linux host, install the pinned VMM and
-   prepared trusted kernel/rootfs echo fixture. Set `MVR_HARDWARE_CONFIG` and
-   `MVR_GUEST_ECHO_PORT`; run
-   `go test -tags hardware -count=1 -v ./tests/hardware`.
-   The test owns source/restore VMM processes, copies backing disks, creates a
-   full snapshot and requires a fresh random vsock echo before and after restore.
-   See `tests/hardware/README.md`. Cross-host restore requires a second qualified
-   host and separately recorded CPU/VMM/format metadata.
+1. **Cross-host Firecracker/KVM:** same-host snapshot creation and restoration
+   passed with a prepared echo fixture, as recorded in
+   `evidence/hardware-qualification.json`. Cross-host restore still requires a
+   second independently characterized compatible host and separately recorded
+   CPU/VMM/format metadata. See `tests/hardware/README.md` for the opt-in test.
 2. **Container lifecycle:** image build and fresh Compose `/ready` startup have
    passed in GitHub CI. Repeat the documented signed artifact workflow inside
    that deployment to extend the standalone lifecycle qualification to containers.

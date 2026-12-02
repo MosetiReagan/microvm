@@ -2,9 +2,12 @@
 
 - Preview software, without an independent security audit or long-running fleet
   qualification. Local checks do not establish production availability or scale.
-- Real Firecracker snapshot/restore, KVM isolation, and cross-host restoration are
-  not locally hardware-verified. The opt-in test requires trusted bootable guest
-  fixtures and a real vsock echo; missing prerequisites fail as blocked.
+- Same-host Firecracker snapshot/restore with a prepared guest echo fixture was
+  verified; see `evidence/hardware-qualification.json`. This does not qualify
+  artifact-driven VM execution, guest isolation, production workloads or
+  cross-host restoration. Cross-host restore remains unverified. The opt-in test
+  requires trusted bootable guest fixtures and a real vsock echo; missing
+  prerequisites fail as blocked.
 - Compatibility checks compare declared/observed metadata. They cannot certify
   CPU microcode, all device state, security policy or actual restore success.
   Cloud Hypervisor/QEMU have metadata interfaces, not implemented restore engines.

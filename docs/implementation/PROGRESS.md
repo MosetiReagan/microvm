@@ -36,10 +36,12 @@ agent was also exercised alongside two simulated agents. Recorded memory and
 throughput samples are in evidence and the final report. Linux amd64/arm64
 archives and checksums were built; arm64 was cross-compiled rather than executed.
 
-Compose configuration validates; Docker Engine/container launch and real
-Firecracker/KVM restoration remain explicit infrastructure gates. The hardware
-test compiles and correctly fails as BLOCKED_INFRASTRUCTURE here. No VM execution
-or cross-host restoration is claimed. Release signing lacks a production identity.
+Compose configuration validates; at this milestone Docker Engine/container
+launch and real Firecracker/KVM restoration remained explicit infrastructure
+gates. The hardware test compiled and correctly failed as
+BLOCKED_INFRASTRUCTURE on the recorded workstation. No application-driven VM
+execution or cross-host restoration was claimed at that point. Release signing
+lacked a production identity.
 
 README, contributor guidance, Apache-2.0 license, operations/security/API/CLI
 instructions, known limits, capability JSON and FINAL_DELIVERY_REPORT.md now
@@ -60,10 +62,24 @@ S3 protocol tests, SDK installation and container startup. Archive workflow run
 46456087285 built and uploaded Linux amd64/arm64 archives and the Python wheel.
 Downloaded all three files, verified their checksums, and passed the full signed
 artifact lifecycle using the extracted GitHub-built amd64 executables against
-a fresh local PostgreSQL database. Arm64 execution, real Firecracker restoration,
-cross-host restore, real object-store provider qualification and production
-release signing retain their existing boundaries. No tagged release was pushed.
+a fresh local PostgreSQL database. At that point, arm64 execution, Firecracker
+restoration, cross-host restore, real object-store provider qualification and
+production release signing retained their existing boundaries. No tagged release
+was pushed.
 
 Evidence: `evidence/github-qualification.json` and
 `evidence/github-archive-smoke.txt`. The delivery report, README, capability JSON
 and known limits now record the verified GitHub/Compose results.
+
+## Milestone 8: same-host Firecracker fixture qualification
+
+On 2026-11-30, the hardware-tagged Firecracker test passed on a KVM host using
+Firecracker v1.18.0 and pinned kernel/rootfs fixtures. It created a full
+snapshot, stopped the source VMM, restored in a new VMM, and completed a fresh
+guest vsock echo before and after restore. The test used disposable backing disk
+copies. Version hashes, fixture hashes and result are recorded in
+`evidence/hardware-qualification.json`.
+
+This qualifies same-host execution of the fixture test only. Artifact-driven VM
+execution, production guest isolation, and cross-host restore remain unverified;
+`vm_execution_verified` therefore remains false.
